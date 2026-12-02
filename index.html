@@ -9,7 +9,7 @@
 :root{--bg:#f4f6f3;--card:#fff;--text:#1d2a1f;--muted:#66756a;--green:#2e7d32;--green2:#1b5e20;--line:#dfe5dd;--red:#c62828;--amber:#f9a825;--field:#7cb342}
 @media (prefers-color-scheme:dark){:root{--bg:#121812;--card:#1b241c;--text:#e8efe8;--muted:#93a597;--line:#2c382d;--field:#2f5d33}}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px;touch-action:manipulation}
 header{background:var(--green2);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
 header h1{font-size:18px;margin:0}
 .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:50px;z-index:4}
@@ -32,11 +32,12 @@ button.b.sm{padding:6px 8px;font-size:13px}
 .icon{padding:6px 9px}
 .muted{color:var(--muted);font-size:13px}
 .warn{background:#fff8e1;color:#6d4c00;border:1px solid var(--amber);border-radius:8px;padding:8px;font-size:13px;margin-bottom:10px}
+.info{background:#e3f2fd;color:#0d3c61;border:1px solid #90caf9;border-radius:8px;padding:8px;font-size:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .empty{color:var(--muted);text-align:center;padding:16px 0;font-size:14px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 textarea{width:100%;min-height:130px;font-family:inherit}
 pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;margin:0}
-svg{width:100%;height:auto;display:block}
+svg{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .pl{cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
 .modal .box{background:var(--card);border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
@@ -67,6 +68,10 @@ let state = load();
 let tab = 'lineup';
 let ocrBusy = false;
 let importText = '';
+let statusMsg = '';
+let swapFrom = null;
+let lastTap = {id:null,t:0};
+let tapTimer = null;
 
 function load(){
   try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.lineup && s.bench) return s; }catch(e){}
@@ -121,6 +126,7 @@ function renderLineup(){
     <div class="row" style="padding-top:0">
       <span style="width:26px"></span>
       <button class="b sm" data-act="subout" data-id="${p.id}">Sub out</button>
+      <button class="b alt sm" data-act="swapstart" data-id="${p.id}">Swap pos</button>
       <button class="b alt sm" data-act="tobench" data-id="${p.id}">To bench</button>
       <button class="b alt sm" data-act="remove" data-id="${p.id}">Remove</button>
     </div>`;
@@ -155,14 +161,16 @@ function renderField(){
     const [x,y] = FIELD_XY[pos];
     const here = state.lineup.filter(p=>p.pos===pos);
     if(!here.length){
-      svg += `<g><circle cx="${x}" cy="${y}" r="17" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-dasharray="4 3"/>
+      svg += `<g class="pl" data-act="emptyspot" data-pos="${pos}"><circle cx="${x}" cy="${y}" r="19" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-dasharray="4 3"/>
         <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${pos}</text></g>`;
     } else {
       const p = here[0];
       const n = state.lineup.indexOf(p)+1;
       const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
-      svg += `<g class="pl" data-act="subout" data-id="${p.id}">
-        <circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${here.length>1?'#c62828':'#1b5e20'}" stroke-width="3"/>
+      const picked = swapFrom===p.id;
+      const stroke = picked ? '#f9a825' : (here.length>1 ? '#c62828' : '#1b5e20');
+      svg += `<g class="pl" data-act="fieldtap" data-id="${p.id}">
+        <circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${stroke}" stroke-width="${picked?5:3}"/>
         <text x="${x}" y="${y-2}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b5e20">${pos}</text>
         <text x="${x}" y="${y+10}" text-anchor="middle" font-size="9" fill="#444">#${n}</text>
         <rect x="${x-38}" y="${y+22}" width="76" height="16" rx="8" fill="rgba(0,0,0,.65)"/>
@@ -173,8 +181,13 @@ function renderField(){
   const extras = state.lineup.filter(p=>p.pos==='DP'||p.pos==='FLEX');
   const w = warnings();
   let h = '';
-  if(w.length) h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
-  h += `<div class="card"><h2>Field</h2>${svg}<div class="muted" style="margin-top:6px">Tap a player to sub them out.</div></div>`;
+  if(swapFrom){
+    const sp = state.lineup[findLineup(swapFrom)];
+    h += `<div class="info"><span>Swapping <b>${esc(sp?sp.name:'')}</b>. Tap another player (or an empty spot) on the field.</span><button class="b alt sm" data-act="cancelswap">Cancel</button></div>`;
+  } else if(w.length){
+    h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
+  }
+  h += `<div class="card"><h2>Field</h2>${svg}<div class="muted" style="margin-top:6px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
   if(extras.length){
     h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b> <span class="muted">${p.pos}</span></div></div>`).join('')}</div>`;
   }
@@ -208,21 +221,22 @@ function renderAdd(){
     </div>
   </div>
   <div class="card"><h2>Type or scan a list</h2>
-    <p class="muted">One player per line, in batting order. Example: <b>1. Sam - SS</b>. Use <b>BN</b> or <b>Bench</b> for bench players.</p>
-    <textarea id="importBox" placeholder="1. Sam - SS&#10;2. Alex - CF&#10;3. Jo - P&#10;Pat - Bench">${esc(importText)}</textarea>
+    <p class="muted">Scan or paste a message that has the starting field (<b>P – Nikau</b>) and/or the batting order (<b>1. Nikau</b>). It matches them up and ignores any other text. Bench players can go under a <b>Bench</b> heading.</p>
+    <textarea id="importBox" placeholder="STARTING FIELD&#10;P - Nikau&#10;C - Jake&#10;&#10;BATTING ORDER&#10;1. Nikau&#10;2. Jake">${esc(importText)}</textarea>
     <div class="bar">
       <button class="b" data-act="import">Add these players</button>
+      <button class="b alt" data-act="importreplacecheck">Replace lineup</button>
       <label class="b alt" style="display:inline-block">📷 Scan photo
         <input type="file" id="photo" accept="image/*" class="hidden">
       </label>
     </div>
-    <div class="muted" id="ocrStatus" style="margin-top:8px">${ocrBusy?'Reading photo…':'Photo text is read on your device and lands in the box above so you can fix mistakes before adding.'}</div>
+    <div class="muted" id="ocrStatus" style="margin-top:8px">${ocrBusy?'Reading photo…':esc(statusMsg||'Photo text is read on your device and lands in the box above so you can fix mistakes before adding.')}</div>
   </div>`;
 }
 
 /* ---------- Modal ---------- */
 function modal(html){
-  document.getElementById('modalRoot').innerHTML = `<div class="modal" data-act="closemodal"><div class="box" onclick="event.stopPropagation()">${html}</div></div>`;
+  document.getElementById('modalRoot').innerHTML = `<div class="modal" data-act="closemodal"><div class="box">${html}</div></div>`;
 }
 function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
 
@@ -266,43 +280,203 @@ function openReset(){
     <button class="b alt" data-act="closemodal">Cancel</button></div>`);
 }
 
-/* ---------- Import / parse ---------- */
-function parseList(text){
-  const out = {lineup:[], bench:[]};
-  text.split(/\r?\n/).forEach(raw=>{
-    let line = raw.trim();
-    if(!line) return;
-    line = line.replace(/^\s*\d{1,2}\s*[.):\-]?\s+/, '');
-    let pos = '', bench = false;
-    const m = line.match(/(^|[\s\-–—:,(\[|])(P|C|1B|2B|3B|SS|LF|CF|RF|DP|FLEX|EP|BN|BENCH)(?=$|[\s\-–—:,)\]|])/i);
-    if(m){
-      const tok = m[2].toUpperCase();
-      if(tok==='BN'||tok==='BENCH') bench = true;
-      else pos = tok==='EP' ? 'FLEX' : tok;
-      line = line.replace(m[0], ' ');
+/* ---------- Field taps: single = sub, double = swap ---------- */
+function swapPositions(aId, bId){
+  const i = findLineup(aId), j = findLineup(bId);
+  if(i<0||j<0) return;
+  const tmp = state.lineup[i].pos;
+  state.lineup[i].pos = state.lineup[j].pos;
+  state.lineup[j].pos = tmp;
+  swapFrom = null; save(); render();
+}
+function fieldTap(id){
+  if(swapFrom){
+    if(swapFrom===id){ swapFrom = null; render(); }
+    else swapPositions(swapFrom, id);
+    return;
+  }
+  const now = Date.now();
+  if(lastTap.id===id && now-lastTap.t<350){
+    clearTimeout(tapTimer);
+    lastTap = {id:null,t:0};
+    swapFrom = id; render();
+    return;
+  }
+  lastTap = {id:id,t:now};
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(()=>{ lastTap={id:null,t:0}; openSubOut(id); }, 350);
+}
+
+/* ---------- Smart list parsing ---------- */
+const POS_MAP = {'18':'1B','IB':'1B','28':'2B','38':'3B','S5':'SS','55':'SS','EP':'FLEX','DH':'DP','EH':'DP','BENCH':'BN','SUB':'BN'};
+function normPos(tok){
+  const t = String(tok).toUpperCase();
+  if(POS_MAP[t]) return POS_MAP[t];
+  if(POS.indexOf(t)>=0 || t==='BN') return t;
+  return null;
+}
+const FIELD_RE = /^\s*([A-Za-z0-9]{1,5})(?:\s*[-–—−~:=_.]+\s*|\s+)([A-Za-z].*)$/;
+const BAT_RE = /^\s*(\d{1,2})\s*(?:[.):\-–—]\s*|\s+)([A-Za-z].*)$/;
+
+function cleanName(s){
+  return String(s).replace(/[^A-Za-z0-9'’.\- ]/g,' ').replace(/\s+/g,' ').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'').trim();
+}
+function okName(n){
+  return !!n && n.length>=2 && n.length<=26 && n.split(' ').length<=3 && !/\d/.test(n);
+}
+function splitInlinePos(s){
+  let m = s.match(/^(.*?)\s*[\-–—:,(\[|]+\s*([A-Za-z0-9]{1,5})[)\]]?\s*$/);
+  if(m){ const p = normPos(m[2]); if(p) return {name:cleanName(m[1]), pos:p}; }
+  m = s.match(/^(.*?)\s+(BN|BENCH)\s*$/i);
+  if(m) return {name:cleanName(m[1]), pos:'BN'};
+  return {name:cleanName(s), pos:''};
+}
+function headerType(line){
+  const l = line.trim();
+  if(!/^[A-Za-z ]{3,30}:?$/.test(l)) return null;
+  if(/\b(bench|subs|substitutes?|reserves?|extras?)\b/i.test(l)) return 'bench';
+  if(/field|defen[cs]e|positions?/i.test(l)) return 'field';
+  if(/batting|order|line\s?up|batters/i.test(l)) return 'bat';
+  return null;
+}
+function lev(a,b){
+  const dp = [];
+  for(let i=0;i<=a.length;i++){ dp[i]=[i]; }
+  for(let j=0;j<=b.length;j++){ dp[0][j]=j; }
+  for(let i=1;i<=a.length;i++){
+    for(let j=1;j<=b.length;j++){
+      dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
     }
-    const name = line.replace(/[^A-Za-z'’.\- ]/g,' ').replace(/\s+/g,' ').replace(/^[\s\-.]+|[\s\-.]+$/g,'').trim();
-    if(name.length<2) return;
-    const pl = {id:uid(), name, pos};
-    if(bench) out.bench.push({id:pl.id, name}); else out.lineup.push(pl);
+  }
+  return dp[a.length][b.length];
+}
+function sameName(a,b){
+  const ka = a.toLowerCase().replace(/[^a-z ]/g,'').split(' ')[0] || '';
+  const kb = b.toLowerCase().replace(/[^a-z ]/g,'').split(' ')[0] || '';
+  if(!ka || !kb) return false;
+  if(ka===kb) return true;
+  return ka.length>=4 && kb.length>=4 && lev(ka,kb)<=1;
+}
+
+function parseSmart(text){
+  const lines = String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  let section = '';
+  const field = [], bat = [], bench = [], loose = [];
+  lines.forEach(line=>{
+    const h = headerType(line);
+    if(h){ section = h; return; }
+    const fm = line.match(FIELD_RE);
+    const fpos = fm ? normPos(fm[1]) : null;
+    const fname = fm ? cleanName(fm[2]) : '';
+    const fieldOk = !!fpos && okName(fname);
+    const bm = line.match(BAT_RE);
+    let batEntry = null;
+    if(bm){
+      const num = parseInt(bm[1],10);
+      if(num>=1 && num<=20){
+        const sp = splitInlinePos(bm[2]);
+        if(okName(sp.name)) batEntry = {num:num, name:sp.name, pos:sp.pos};
+      }
+    }
+    if(section==='bench'){
+      if(fieldOk && fpos==='BN'){ bench.push({name:fname}); return; }
+      if(batEntry){ bench.push({name:batEntry.name}); return; }
+      const pn = cleanName(line.replace(/^[•\-*\s]+/,''));
+      if(okName(pn)) bench.push({name:pn});
+      return;
+    }
+    const tryFieldFirst = section!=='bat';
+    const takeField = () => {
+      if(!fieldOk) return false;
+      if(fpos==='BN') bench.push({name:fname}); else field.push({pos:fpos, name:fname});
+      return true;
+    };
+    const takeBat = () => {
+      if(!batEntry) return false;
+      bat.push(batEntry);
+      return true;
+    };
+    if(tryFieldFirst){ if(takeField() || takeBat()) return; }
+    else { if(takeBat() || takeField()) return; }
+    const sp = splitInlinePos(line);
+    if(sp.pos && okName(sp.name)) loose.push({name:sp.name, pos:sp.pos});
   });
-  return out;
+
+  const lineup = [];
+  const outBench = bench.map(b=>({name:b.name}));
+  let matched = 0;
+
+  if(!field.length && !bat.length){
+    loose.forEach(l=>{
+      if(l.pos==='BN') outBench.push({name:l.name});
+      else lineup.push({name:l.name, pos:l.pos});
+    });
+  } else {
+    loose.forEach(l=>{ if(l.pos==='BN') outBench.push({name:l.name}); });
+    bat.sort((a,b)=>a.num-b.num);
+    const usedF = {};
+    bat.forEach(b=>{
+      if(b.pos==='BN'){ outBench.push({name:b.name}); return; }
+      let pos = b.pos || '';
+      const idx = field.findIndex((f,i)=>!usedF[i] && sameName(f.name,b.name));
+      if(idx>=0){ usedF[idx]=true; matched++; if(!pos) pos = field[idx].pos; }
+      lineup.push({name:b.name, pos:pos});
+    });
+    field.forEach((f,i)=>{
+      if(!usedF[i]) lineup.push({name:f.name, pos:f.pos});
+    });
+  }
+  return {lineup:lineup, bench:outBench, stats:{bat:bat.length, field:field.length, matched:matched}};
+}
+function formatClean(r){
+  const a = r.lineup.map((p,i)=>`${i+1}. ${p.name}${p.pos?' - '+p.pos:''}`);
+  const b = r.bench.map(p=>`BN - ${p.name}`);
+  return a.concat(b).join('\n');
+}
+
+/* ---------- Import ---------- */
+function setStatus(msg){
+  statusMsg = msg;
+  const s = document.getElementById('ocrStatus');
+  if(s) s.textContent = msg;
+}
+function doImport(replace){
+  const box = document.getElementById('importBox');
+  const r = parseSmart(box ? box.value : importText);
+  if(!r.lineup.length && !r.bench.length){
+    setStatus('No players found. Make sure the list has names with positions and/or a numbered batting order.');
+    closeModal();
+    return;
+  }
+  if(replace){ state.lineup = []; state.bench = []; }
+  r.lineup.forEach(p=>state.lineup.push({id:uid(), name:p.name, pos:p.pos}));
+  r.bench.forEach(p=>state.bench.push({id:uid(), name:p.name}));
+  importText = ''; statusMsg = '';
+  save(); tab = 'lineup'; closeModal(); render();
 }
 
 async function runOCR(file){
-  ocrBusy = true; render();
-  const status = () => document.getElementById('ocrStatus');
+  ocrBusy = true; statusMsg = ''; render();
   try{
     if(typeof Tesseract==='undefined') throw new Error('OCR library did not load (check your internet connection).');
     const res = await Tesseract.recognize(file, 'eng', {
-      logger: m => { const s=status(); if(s && m.status) s.textContent = m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''); }
+      logger: m => { const s=document.getElementById('ocrStatus'); if(s && m.status) s.textContent = m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''); }
     });
-    importText = res.data.text.trim();
-    ocrBusy = false; render();
-    const s = status(); if(s) s.textContent = 'Done. Check the names and positions below, fix anything wrong, then tap "Add these players".';
+    const raw = res.data.text.trim();
+    const r = parseSmart(raw);
+    ocrBusy = false;
+    if(r.lineup.length || r.bench.length){
+      importText = formatClean(r);
+      statusMsg = `Found ${r.stats.bat} in the batting order and ${r.stats.field} field positions, ${r.stats.matched} matched up. Check the list, fix anything wrong, then tap "Add these players".`;
+    } else {
+      importText = raw;
+      statusMsg = 'Could not find a lineup in that photo. The raw text is in the box. You can fix it up or type the list instead.';
+    }
+    render();
   }catch(e){
-    ocrBusy = false; render();
-    const s = status(); if(s) s.textContent = 'Could not read the photo: '+e.message+' You can type the list instead.';
+    ocrBusy = false;
+    statusMsg = 'Could not read the photo: '+e.message+' You can type the list instead.';
+    render();
   }
 }
 
@@ -310,15 +484,28 @@ async function runOCR(file){
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-tab],[data-act]');
   if(!t) return;
-  if(t.dataset.tab){ tab = t.dataset.tab; render(); return; }
+  if(t.dataset.tab){ tab = t.dataset.tab; swapFrom = null; render(); return; }
   const act = t.dataset.act, id = t.dataset.id;
-  if(act==='closemodal'){ closeModal(); }
+  if(act==='closemodal'){
+    if(t.classList.contains('modal') && e.target!==t) return;
+    closeModal();
+  }
   else if(act==='reset'){ openReset(); }
-  else if(act==='confirmreset'){ state={lineup:[],bench:[]}; importText=''; save(); closeModal(); render(); }
+  else if(act==='confirmreset'){ state={lineup:[],bench:[]}; importText=''; statusMsg=''; swapFrom=null; save(); closeModal(); render(); }
   else if(act==='up'||act==='down'){
     const i = findLineup(id), k = act==='up'?i-1:i+1;
     if(i>=0 && k>=0 && k<state.lineup.length){ [state.lineup[i],state.lineup[k]]=[state.lineup[k],state.lineup[i]]; save(); render(); }
   }
+  else if(act==='fieldtap'){ fieldTap(id); }
+  else if(act==='emptyspot'){
+    if(swapFrom){
+      const i = findLineup(swapFrom);
+      if(i>=0){ state.lineup[i].pos = t.dataset.pos; }
+      swapFrom = null; save(); render();
+    }
+  }
+  else if(act==='swapstart'){ swapFrom = id; tab = 'field'; render(); window.scrollTo(0,0); }
+  else if(act==='cancelswap'){ swapFrom = null; render(); }
   else if(act==='subout'){ openSubOut(id); }
   else if(act==='subin'){ openSubIn(id); }
   else if(act==='dosub'){ doSub(t.dataset.out, t.dataset.in); }
@@ -336,13 +523,14 @@ document.addEventListener('click', e=>{
     else state.bench.push({id:uid(),name:n});
     save(); render();
   }
-  else if(act==='import'){
-    const box = document.getElementById('importBox');
-    const r = parseList(box.value);
-    if(!r.lineup.length && !r.bench.length){ document.getElementById('ocrStatus').textContent='No players found. Put one name per line.'; return; }
-    state.lineup.push(...r.lineup); state.bench.push(...r.bench);
-    importText=''; save(); tab='lineup'; render();
+  else if(act==='import'){ doImport(false); }
+  else if(act==='importreplacecheck'){
+    modal(`<h3>Replace the current lineup?</h3>
+      <p>This clears the current batting order, positions and bench, then adds the players from the box.</p>
+      <div class="bar"><button class="b red" data-act="doreplace">Yes, replace</button>
+      <button class="b alt" data-act="closemodal">Cancel</button></div>`);
   }
+  else if(act==='doreplace'){ doImport(true); }
   else if(act==='copy'){
     const txt = lineupText();
     if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>{ t.textContent='Copied!'; setTimeout(()=>t.textContent='Copy text',1200); });
