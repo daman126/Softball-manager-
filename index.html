@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Softball Lineup Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--text:#1d2a1f;--muted:#66756a;--green:#2e7d32;--green2:#1b5e20;--line:#dfe5dd;--red:#c62828;--amber:#f9a825;--field:#7cb342}
+@media (prefers-color-scheme:dark){:root{--bg:#121812;--card:#1b241c;--text:#e8efe8;--muted:#93a597;--line:#2c382d;--field:#2f5d33}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px}
+header{background:var(--green2);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:50px;z-index:4}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--green);border-color:var(--green)}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.num{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.name{flex:1;min-width:0}
+.name input{width:100%;border:0;background:none;color:var(--text);font-size:16px;font-weight:600;padding:4px 0}
+select,input[type=text],textarea{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+select{max-width:84px}
+button.b{border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;background:var(--green);color:#fff}
+button.b.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+button.b.red{background:var(--red)}
+button.b.sm{padding:6px 8px;font-size:13px}
+.icon{padding:6px 9px}
+.muted{color:var(--muted);font-size:13px}
+.warn{background:#fff8e1;color:#6d4c00;border:1px solid var(--amber);border-radius:8px;padding:8px;font-size:13px;margin-bottom:10px}
+.empty{color:var(--muted);text-align:center;padding:16px 0;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+textarea{width:100%;min-height:130px;font-family:inherit}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;margin:0}
+svg{width:100%;height:auto;display:block}
+.pl{cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal .box{background:var(--card);border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
+.modal h3{margin:0 0 8px}
+.pick{display:flex;width:100%;justify-content:space-between;text-align:left;margin-bottom:6px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>🥎 Lineup Manager</h1><button class="b red sm" data-act="reset">Reset all</button></header>
+<div class="tabs" id="tabs">
+  <button data-tab="lineup" class="on">Lineup</button>
+  <button data-tab="field">Field</button>
+  <button data-tab="bench">Bench</button>
+  <button data-tab="add">Add</button>
+</div>
+<main id="main"></main>
+<div id="modalRoot"></div>
+
+<script>
+const POS = ['P','C','1B','2B','3B','SS','LF','CF','RF','DP','FLEX'];
+const FIELD_XY = {
+  P:[200,245],C:[200,335],'1B':[300,235],'2B':[250,165],SS:[150,165],'3B':[100,235],
+  LF:[75,95],CF:[200,60],RF:[325,95]
+};
+const KEY = 'softballLineupV1';
+let state = load();
+let tab = 'lineup';
+let ocrBusy = false;
+let importText = '';
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.lineup && s.bench) return s; }catch(e){}
+  return {lineup:[], bench:[]};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function posOptions(sel){
+  return '<option value="">—</option>'+POS.map(p=>`<option ${p===sel?'selected':''}>${p}</option>`).join('');
+}
+function findLineup(id){ return state.lineup.findIndex(p=>p.id===id); }
+function findBench(id){ return state.bench.findIndex(p=>p.id===id); }
+
+/* ---------- Warnings ---------- */
+function warnings(){
+  const w = [];
+  const counts = {};
+  state.lineup.forEach(p=>{ if(p.pos) counts[p.pos]=(counts[p.pos]||0)+1; });
+  Object.keys(counts).filter(k=>counts[k]>1).forEach(k=>w.push(`More than one player at ${k}`));
+  const missing = ['P','C','1B','2B','3B','SS','LF','CF','RF'].filter(p=>!counts[p]);
+  if(state.lineup.length && missing.length) w.push('No one at: '+missing.join(', '));
+  const none = state.lineup.filter(p=>!p.pos).length;
+  if(none) w.push(`${none} player(s) in the batting order have no position`);
+  return w;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  const m = document.getElementById('main');
+  if(tab==='lineup') m.innerHTML = renderLineup();
+  else if(tab==='field') m.innerHTML = renderField();
+  else if(tab==='bench') m.innerHTML = renderBench();
+  else m.innerHTML = renderAdd();
+}
+
+function renderLineup(){
+  const w = warnings();
+  let h = '';
+  if(w.length) h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
+  h += `<div class="card"><h2>Batting order (${state.lineup.length})</h2>`;
+  if(!state.lineup.length) h += `<div class="empty">No players yet. Use the Add tab to type or scan your list.</div>`;
+  state.lineup.forEach((p,i)=>{
+    h += `<div class="row">
+      <div class="num">${i+1}</div>
+      <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div>
+      <select data-setpos="${p.id}" aria-label="Position">${posOptions(p.pos)}</select>
+      <button class="b alt icon" data-act="up" data-id="${p.id}" ${i===0?'disabled':''}>▲</button>
+      <button class="b alt icon" data-act="down" data-id="${p.id}" ${i===state.lineup.length-1?'disabled':''}>▼</button>
+    </div>
+    <div class="row" style="padding-top:0">
+      <span style="width:26px"></span>
+      <button class="b sm" data-act="subout" data-id="${p.id}">Sub out</button>
+      <button class="b alt sm" data-act="tobench" data-id="${p.id}">To bench</button>
+      <button class="b alt sm" data-act="remove" data-id="${p.id}">Remove</button>
+    </div>`;
+  });
+  h += `</div>`;
+  h += `<div class="card"><h2>Lineup as text</h2><pre id="txt">${esc(lineupText())}</pre>
+    <div class="bar"><button class="b alt sm" data-act="copy">Copy text</button></div></div>`;
+  return h;
+}
+
+function lineupText(){
+  if(!state.lineup.length && !state.bench.length) return 'No players yet.';
+  let t = 'BATTING ORDER\n';
+  state.lineup.forEach((p,i)=>{ t += `${i+1}. ${p.name} - ${p.pos||'no pos'}\n`; });
+  t += '\nBENCH\n';
+  t += state.bench.length ? state.bench.map(p=>'• '+p.name).join('\n') : '(none)';
+  return t;
+}
+
+function renderField(){
+  let svg = `<svg viewBox="0 0 400 390" role="img" aria-label="Field diagram">
+    <rect width="400" height="390" rx="12" fill="var(--field)"/>
+    <path d="M200 350 L20 130 A250 250 0 0 1 380 130 Z" fill="#8bc34a" opacity=".45"/>
+    <path d="M200 335 L300 235 L200 135 L100 235 Z" fill="#c68a4d" stroke="#fff" stroke-width="3"/>
+    <path d="M200 335 L20 120 M200 335 L380 120" stroke="#fff" stroke-width="2" opacity=".8"/>
+    <circle cx="200" cy="245" r="9" fill="#a8703a" stroke="#fff" stroke-width="2"/>
+    <rect x="293" y="228" width="14" height="14" fill="#fff" transform="rotate(45 300 235)"/>
+    <rect x="193" y="128" width="14" height="14" fill="#fff" transform="rotate(45 200 135)"/>
+    <rect x="93" y="228" width="14" height="14" fill="#fff" transform="rotate(45 100 235)"/>
+    <polygon points="200,350 190,340 190,332 210,332 210,340" fill="#fff"/>`;
+  Object.keys(FIELD_XY).forEach(pos=>{
+    const [x,y] = FIELD_XY[pos];
+    const here = state.lineup.filter(p=>p.pos===pos);
+    if(!here.length){
+      svg += `<g><circle cx="${x}" cy="${y}" r="17" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-dasharray="4 3"/>
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${pos}</text></g>`;
+    } else {
+      const p = here[0];
+      const n = state.lineup.indexOf(p)+1;
+      const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
+      svg += `<g class="pl" data-act="subout" data-id="${p.id}">
+        <circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${here.length>1?'#c62828':'#1b5e20'}" stroke-width="3"/>
+        <text x="${x}" y="${y-2}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b5e20">${pos}</text>
+        <text x="${x}" y="${y+10}" text-anchor="middle" font-size="9" fill="#444">#${n}</text>
+        <rect x="${x-38}" y="${y+22}" width="76" height="16" rx="8" fill="rgba(0,0,0,.65)"/>
+        <text x="${x}" y="${y+34}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">${esc(nm)}</text></g>`;
+    }
+  });
+  svg += `</svg>`;
+  const extras = state.lineup.filter(p=>p.pos==='DP'||p.pos==='FLEX');
+  const w = warnings();
+  let h = '';
+  if(w.length) h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
+  h += `<div class="card"><h2>Field</h2>${svg}<div class="muted" style="margin-top:6px">Tap a player to sub them out.</div></div>`;
+  if(extras.length){
+    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b> <span class="muted">${p.pos}</span></div></div>`).join('')}</div>`;
+  }
+  return h;
+}
+
+function renderBench(){
+  let h = `<div class="card"><h2>Bench (${state.bench.length})</h2>`;
+  if(!state.bench.length) h += `<div class="empty">No one on the bench.</div>`;
+  state.bench.forEach(p=>{
+    h += `<div class="row">
+      <div class="name"><input value="${esc(p.name)}" data-renamebench="${p.id}" aria-label="Player name"></div>
+      <button class="b sm" data-act="subin" data-id="${p.id}">Sub in</button>
+      <button class="b alt sm" data-act="removebench" data-id="${p.id}">Remove</button>
+    </div>`;
+  });
+  h += `</div>`;
+  return h;
+}
+
+function renderAdd(){
+  return `
+  <div class="card"><h2>Add one player</h2>
+    <div class="row" style="border:0">
+      <input type="text" id="newName" placeholder="Name" style="flex:1;min-width:0">
+      <select id="newPos">${posOptions('')}</select>
+    </div>
+    <div class="bar">
+      <button class="b" data-act="addlineup">Add to lineup</button>
+      <button class="b alt" data-act="addbench">Add to bench</button>
+    </div>
+  </div>
+  <div class="card"><h2>Type or scan a list</h2>
+    <p class="muted">One player per line, in batting order. Example: <b>1. Sam - SS</b>. Use <b>BN</b> or <b>Bench</b> for bench players.</p>
+    <textarea id="importBox" placeholder="1. Sam - SS&#10;2. Alex - CF&#10;3. Jo - P&#10;Pat - Bench">${esc(importText)}</textarea>
+    <div class="bar">
+      <button class="b" data-act="import">Add these players</button>
+      <label class="b alt" style="display:inline-block">📷 Scan photo
+        <input type="file" id="photo" accept="image/*" class="hidden">
+      </label>
+    </div>
+    <div class="muted" id="ocrStatus" style="margin-top:8px">${ocrBusy?'Reading photo…':'Photo text is read on your device and lands in the box above so you can fix mistakes before adding.'}</div>
+  </div>`;
+}
+
+/* ---------- Modal ---------- */
+function modal(html){
+  document.getElementById('modalRoot').innerHTML = `<div class="modal" data-act="closemodal"><div class="box" onclick="event.stopPropagation()">${html}</div></div>`;
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+function openSubOut(id){
+  const p = state.lineup[findLineup(id)];
+  if(!p) return;
+  if(!state.bench.length){
+    modal(`<h3>Sub out ${esc(p.name)}</h3><p>No one is on the bench. Add bench players first.</p>
+      <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+    return;
+  }
+  modal(`<h3>Replace ${esc(p.name)} (${p.pos||'no pos'})</h3>
+    <p class="muted">Pick who comes in. They take the batting spot and position.</p>
+    ${state.bench.map(b=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${esc(b.name)}</span><span>Sub in</span></button>`).join('')}
+    <div class="bar"><button class="b alt" data-act="closemodal">Cancel</button></div>`);
+}
+function openSubIn(id){
+  const b = state.bench[findBench(id)];
+  if(!b) return;
+  if(!state.lineup.length){
+    modal(`<h3>Sub in ${esc(b.name)}</h3><p>No players in the lineup to replace.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+    return;
+  }
+  modal(`<h3>Sub in ${esc(b.name)}</h3>
+    <p class="muted">Pick who they replace.</p>
+    ${state.lineup.map((p,i)=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${i+1}. ${esc(p.name)}</span><span>${p.pos||'—'}</span></button>`).join('')}
+    <div class="bar"><button class="b alt" data-act="closemodal">Cancel</button></div>`);
+}
+function doSub(outId, inId){
+  const i = findLineup(outId), j = findBench(inId);
+  if(i<0||j<0) return;
+  const out = state.lineup[i], inn = state.bench[j];
+  state.lineup[i] = {id:inn.id, name:inn.name, pos:out.pos};
+  state.bench[j] = {id:out.id, name:out.name};
+  save(); closeModal(); render();
+}
+function openReset(){
+  modal(`<h3>Reset everything?</h3>
+    <p>This clears the whole lineup, all positions, and the bench. It can't be undone.</p>
+    <div class="bar"><button class="b red" data-act="confirmreset">Yes, clear all players</button>
+    <button class="b alt" data-act="closemodal">Cancel</button></div>`);
+}
+
+/* ---------- Import / parse ---------- */
+function parseList(text){
+  const out = {lineup:[], bench:[]};
+  text.split(/\r?\n/).forEach(raw=>{
+    let line = raw.trim();
+    if(!line) return;
+    line = line.replace(/^\s*\d{1,2}\s*[.):\-]?\s+/, '');
+    let pos = '', bench = false;
+    const m = line.match(/(^|[\s\-–—:,(\[|])(P|C|1B|2B|3B|SS|LF|CF|RF|DP|FLEX|EP|BN|BENCH)(?=$|[\s\-–—:,)\]|])/i);
+    if(m){
+      const tok = m[2].toUpperCase();
+      if(tok==='BN'||tok==='BENCH') bench = true;
+      else pos = tok==='EP' ? 'FLEX' : tok;
+      line = line.replace(m[0], ' ');
+    }
+    const name = line.replace(/[^A-Za-z'’.\- ]/g,' ').replace(/\s+/g,' ').replace(/^[\s\-.]+|[\s\-.]+$/g,'').trim();
+    if(name.length<2) return;
+    const pl = {id:uid(), name, pos};
+    if(bench) out.bench.push({id:pl.id, name}); else out.lineup.push(pl);
+  });
+  return out;
+}
+
+async function runOCR(file){
+  ocrBusy = true; render();
+  const status = () => document.getElementById('ocrStatus');
+  try{
+    if(typeof Tesseract==='undefined') throw new Error('OCR library did not load (check your internet connection).');
+    const res = await Tesseract.recognize(file, 'eng', {
+      logger: m => { const s=status(); if(s && m.status) s.textContent = m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''); }
+    });
+    importText = res.data.text.trim();
+    ocrBusy = false; render();
+    const s = status(); if(s) s.textContent = 'Done. Check the names and positions below, fix anything wrong, then tap "Add these players".';
+  }catch(e){
+    ocrBusy = false; render();
+    const s = status(); if(s) s.textContent = 'Could not read the photo: '+e.message+' You can type the list instead.';
+  }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-tab],[data-act]');
+  if(!t) return;
+  if(t.dataset.tab){ tab = t.dataset.tab; render(); return; }
+  const act = t.dataset.act, id = t.dataset.id;
+  if(act==='closemodal'){ closeModal(); }
+  else if(act==='reset'){ openReset(); }
+  else if(act==='confirmreset'){ state={lineup:[],bench:[]}; importText=''; save(); closeModal(); render(); }
+  else if(act==='up'||act==='down'){
+    const i = findLineup(id), k = act==='up'?i-1:i+1;
+    if(i>=0 && k>=0 && k<state.lineup.length){ [state.lineup[i],state.lineup[k]]=[state.lineup[k],state.lineup[i]]; save(); render(); }
+  }
+  else if(act==='subout'){ openSubOut(id); }
+  else if(act==='subin'){ openSubIn(id); }
+  else if(act==='dosub'){ doSub(t.dataset.out, t.dataset.in); }
+  else if(act==='tobench'){
+    const i = findLineup(id); if(i<0) return;
+    const p = state.lineup.splice(i,1)[0]; state.bench.push({id:p.id,name:p.name}); save(); render();
+  }
+  else if(act==='remove'){ const i=findLineup(id); if(i>=0){ state.lineup.splice(i,1); save(); render(); } }
+  else if(act==='removebench'){ const i=findBench(id); if(i>=0){ state.bench.splice(i,1); save(); render(); } }
+  else if(act==='addlineup'||act==='addbench'){
+    const n = document.getElementById('newName').value.trim();
+    if(!n) return;
+    const pos = document.getElementById('newPos').value;
+    if(act==='addlineup') state.lineup.push({id:uid(),name:n,pos});
+    else state.bench.push({id:uid(),name:n});
+    save(); render();
+  }
+  else if(act==='import'){
+    const box = document.getElementById('importBox');
+    const r = parseList(box.value);
+    if(!r.lineup.length && !r.bench.length){ document.getElementById('ocrStatus').textContent='No players found. Put one name per line.'; return; }
+    state.lineup.push(...r.lineup); state.bench.push(...r.bench);
+    importText=''; save(); tab='lineup'; render();
+  }
+  else if(act==='copy'){
+    const txt = lineupText();
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>{ t.textContent='Copied!'; setTimeout(()=>t.textContent='Copy text',1200); });
+  }
+});
+
+document.addEventListener('change', e=>{
+  const t = e.target;
+  if(t.dataset.setpos){ const i=findLineup(t.dataset.setpos); if(i>=0){ state.lineup[i].pos=t.value; save(); render(); } }
+  else if(t.dataset.rename){ const i=findLineup(t.dataset.rename); if(i>=0){ state.lineup[i].name=t.value.trim()||state.lineup[i].name; save(); render(); } }
+  else if(t.dataset.renamebench){ const i=findBench(t.dataset.renamebench); if(i>=0){ state.bench[i].name=t.value.trim()||state.bench[i].name; save(); render(); } }
+  else if(t.id==='photo' && t.files[0]){ runOCR(t.files[0]); }
+});
+document.addEventListener('input', e=>{ if(e.target.id==='importBox') importText = e.target.value; });
+
+render();
+</script>
+</body>
+</html>
