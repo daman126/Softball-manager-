@@ -10,11 +10,13 @@
 @media (prefers-color-scheme:dark){:root{--bg:#121812;--card:#1b241c;--text:#e8efe8;--muted:#93a597;--line:#2c382d;--field:#2f5d33}}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px;touch-action:manipulation}
-header{background:var(--green2);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0}
-.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:50px;z-index:4}
-.tabs button{flex:1;padding:12px 4px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;border-bottom:3px solid transparent}
+header{background:var(--green2);color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:5;height:54px}
+header .team{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:9px 10px;font-size:15px;font-weight:700}
+.hb{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:4}
+.tabs button{flex:1;padding:12px 2px;border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;border-bottom:3px solid transparent}
 .tabs button.on{color:var(--green);border-color:var(--green)}
+body.bare header,body.bare .tabs{display:none}
 main{max-width:640px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 h2{font-size:16px;margin:0 0 8px}
@@ -23,12 +25,12 @@ h2{font-size:16px;margin:0 0 8px}
 .num{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
 .name{flex:1;min-width:0}
 .name input{width:100%;border:0;background:none;color:var(--text);font-size:16px;font-weight:600;padding:4px 0}
-select,input[type=text],textarea{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+select,input[type=text],input[type=password],textarea{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
 select{max-width:84px}
-button.b{border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;background:var(--green);color:#fff}
-button.b.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
-button.b.red{background:var(--red)}
-button.b.sm{padding:6px 8px;font-size:13px}
+.b{border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;background:var(--green);color:#fff;text-decoration:none;display:inline-block;cursor:pointer}
+.b.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.b.red{background:var(--red);color:#fff}
+.b.sm{padding:6px 8px;font-size:13px}
 .icon{padding:6px 9px}
 .muted{color:var(--muted);font-size:13px}
 .warn{background:#fff8e1;color:#6d4c00;border:1px solid var(--amber);border-radius:8px;padding:8px;font-size:13px;margin-bottom:10px}
@@ -36,7 +38,7 @@ button.b.sm{padding:6px 8px;font-size:13px}
 .empty{color:var(--muted);text-align:center;padding:16px 0;font-size:14px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 textarea{width:100%;min-height:130px;font-family:inherit}
-pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;margin:0}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;margin:0;max-height:220px;overflow:auto}
 svg{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .pl{cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
@@ -44,40 +46,73 @@ svg{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-
 .modal h3{margin:0 0 8px}
 .pick{display:flex;width:100%;justify-content:space-between;text-align:left;margin-bottom:6px}
 .hidden{display:none}
+.linkbox{word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:30;max-width:90%;display:none}
 </style>
 </head>
 <body>
-<header><h1>🥎 Lineup Manager</h1><button class="b red sm" data-act="reset">Reset all</button></header>
+<header>
+  <button class="team" id="teamBtn" data-act="teams">Team</button>
+  <button class="b sm hb" data-act="send">Send</button>
+  <button class="b red sm" data-act="reset">Reset</button>
+  <button class="b sm hb" data-act="account" aria-label="Account">👤</button>
+</header>
 <div class="tabs" id="tabs">
   <button data-tab="lineup" class="on">Lineup</button>
   <button data-tab="field">Field</button>
   <button data-tab="bench">Bench</button>
   <button data-tab="add">Add</button>
+  <button data-tab="lists">Lists</button>
 </div>
 <main id="main"></main>
 <div id="modalRoot"></div>
+<div id="toast"></div>
 
 <script>
+/* =====================================================
+   FIREBASE CONFIG
+   ===================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4kt-TciYIsPn4Lnm0uthl3hkJLTuig9Q",
+  authDomain: "softball-manager-c27e1.firebaseapp.com",
+  projectId: "softball-manager-c27e1",
+  storageBucket: "softball-manager-c27e1.firebasestorage.app",
+  messagingSenderId: "242405827489",
+  appId: "1:242405827489:web:51cfe6b6193d21ead8e1e0"
+};
+const CLOUD_ON = !!FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE') !== 0;
+const FB_VER = '10.12.2';
+
 const POS = ['P','C','1B','2B','3B','SS','LF','CF','RF','DP','FLEX'];
 const FIELD_XY = {
   P:[200,245],C:[200,335],'1B':[300,235],'2B':[250,165],SS:[150,165],'3B':[100,235],
   LF:[75,95],CF:[200,60],RF:[325,95]
 };
-const KEY = 'softballLineupV1';
-let state = load();
+
+let FB = null;
+let mode = 'local';
+let user = null;
+let view = 'loading';
+let db = {teams:{}, order:[], current:null};
+let state = null;
 let tab = 'lineup';
 let ocrBusy = false;
 let importText = '';
 let statusMsg = '';
+let authMsg = '';
+let shareData = null;
 let swapFrom = null;
 let lastTap = {id:null,t:0};
 let tapTimer = null;
+let sendPayload = null;
+let toastTimer = null;
+let saveTimer = null;
+let dirty = {};
+let pendingList = null;
 
-function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.lineup && s.bench) return s; }catch(e){}
-  return {lineup:[], bench:[]};
-}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function val(id){ const e=$(id); return e ? e.value.trim() : ''; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function posOptions(sel){
@@ -85,8 +120,175 @@ function posOptions(sel){
 }
 function findLineup(id){ return state.lineup.findIndex(p=>p.id===id); }
 function findBench(id){ return state.bench.findIndex(p=>p.id===id); }
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.style.display='block';
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.style.display='none'; },2600);
+}
+function fmtDate(ms){ try{ return new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(e){ return ''; } }
 
-/* ---------- Warnings ---------- */
+/* ---------- data layer ---------- */
+function newTeam(name, lineup, bench){
+  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, created:Date.now(), updated:Date.now()};
+}
+function normTeam(t){
+  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[];
+  t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
+  return t;
+}
+function loadLocalDb(){
+  try{
+    const d = JSON.parse(localStorage.getItem('softballDbV2'));
+    if(d && d.teams && d.order && d.order.length){ d.order.forEach(id=>normTeam(d.teams[id])); return d; }
+  }catch(e){}
+  const d = {teams:{}, order:[], current:null};
+  let old = null;
+  try{ old = JSON.parse(localStorage.getItem('softballLineupV1')); }catch(e){}
+  const t = newTeam('My Team', old&&old.lineup||[], old&&old.bench||[]);
+  d.teams[t.id]=t; d.order=[t.id]; d.current=t.id;
+  return d;
+}
+function useTeam(id){
+  db.current = id; state = db.teams[id]; swapFrom = null;
+  try{ localStorage.setItem('softballCurrent'+(user?user.uid:'local'), id); }catch(e){}
+}
+function save(t){
+  const tt = t || state;
+  tt.updated = Date.now();
+  if(mode==='local'){
+    try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(e){}
+    return;
+  }
+  dirty[tt.id] = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+async function publishShareFor(t){
+  const data = {
+    owner:user.uid, teamName:t.name,
+    lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||''})),
+    bench:t.bench.map(p=>({name:p.name})),
+    updated:Date.now()
+  };
+  await FB.fs.setDoc(FB.fs.doc(FB.fdb,'shares',t.shareId), data);
+}
+async function flush(){
+  if(mode!=='cloud' || !FB || !user) return;
+  const ids = Object.keys(dirty); dirty = {};
+  for(const id of ids){
+    const t = db.teams[id]; if(!t) continue;
+    try{
+      await FB.fs.setDoc(FB.fs.doc(FB.fdb,'users',user.uid,'teams',id), JSON.parse(JSON.stringify(t)));
+      if(t.shareId){ try{ await publishShareFor(t); }catch(e){} }
+    }catch(e){
+      dirty[id] = true;
+      toast('Could not sync: '+(e.code||e.message));
+    }
+  }
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flush(); });
+
+/* ---------- firebase ---------- */
+async function initFirebase(){
+  const base = 'https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+  const mods = await Promise.all([
+    import(base+'firebase-app.js'),
+    import(base+'firebase-auth.js'),
+    import(base+'firebase-firestore.js')
+  ]);
+  const app = mods[0].initializeApp(FIREBASE_CONFIG);
+  FB = {app:app, a:mods[1], auth:mods[1].getAuth(app), fs:mods[2], fdb:mods[2].getFirestore(app)};
+}
+async function loadCloud(){
+  const snap = await FB.fs.getDocs(FB.fs.collection(FB.fdb,'users',user.uid,'teams'));
+  let teams = [];
+  snap.forEach(d=>teams.push(normTeam(d.data())));
+  let seeded = false;
+  if(!teams.length){
+    const ld = loadLocalDb();
+    teams = ld.order.map(id=>ld.teams[id]);
+    seeded = true;
+  }
+  teams.sort((a,b)=>(a.created||0)-(b.created||0));
+  db = {teams:{}, order:[], current:null};
+  teams.forEach(t=>{ db.teams[t.id]=t; db.order.push(t.id); if(seeded) dirty[t.id]=true; });
+  let cur = null;
+  try{ cur = localStorage.getItem('softballCurrent'+user.uid); }catch(e){}
+  useTeam(db.teams[cur] ? cur : db.order[0]);
+  if(seeded) flush();
+}
+function startLocal(){
+  mode = 'local'; user = null;
+  db = loadLocalDb();
+  let cur = null;
+  try{ cur = localStorage.getItem('softballCurrentlocal'); localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(e){}
+  useTeam(db.teams[cur] ? cur : db.order[0]);
+  view = 'app';
+}
+function friendlyAuthError(e){
+  const c = e && e.code || '';
+  if(c==='auth/invalid-credential' || c==='auth/wrong-password' || c==='auth/user-not-found') return 'Wrong email or password.';
+  if(c==='auth/email-already-in-use') return 'That email already has an account. Try Sign in.';
+  if(c==='auth/weak-password') return 'Password needs at least 6 characters.';
+  if(c==='auth/invalid-email') return 'That email address does not look right.';
+  if(c==='auth/missing-password') return 'Type your password.';
+  if(c==='auth/popup-closed-by-user' || c==='auth/cancelled-popup-request') return 'Sign-in was cancelled.';
+  if(c==='auth/unauthorized-domain') return 'This website is not in Firebase authorized domains yet.';
+  if(c==='auth/network-request-failed') return 'No connection. Check your internet.';
+  return 'Sign-in problem: '+(c||(e&&e.message)||'unknown');
+}
+function setAuthMsg(m){ authMsg = m; const e=$('authMsg'); if(e) e.textContent = m; }
+async function authAction(kind){
+  if(!FB) return;
+  const email = val('authEmail'), pw = $('authPw') ? $('authPw').value : '';
+  const A = FB.a;
+  setAuthMsg('Working…');
+  try{
+    if(kind==='signin') await A.signInWithEmailAndPassword(FB.auth, email, pw);
+    else if(kind==='signup') await A.createUserWithEmailAndPassword(FB.auth, email, pw);
+    else if(kind==='google') await A.signInWithPopup(FB.auth, new A.GoogleAuthProvider());
+    else if(kind==='reset'){
+      if(!email){ setAuthMsg('Type your email first.'); return; }
+      await A.sendPasswordResetEmail(FB.auth, email);
+      setAuthMsg('Password reset email sent. Check your inbox.');
+    }
+  }catch(e){ setAuthMsg(friendlyAuthError(e)); }
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  const shareId = new URLSearchParams(location.search).get('share');
+  view = 'loading'; render();
+  if(CLOUD_ON){ try{ await initFirebase(); }catch(e){ FB = null; } }
+  if(shareId){ await showShare(shareId); return; }
+  if(CLOUD_ON && FB){
+    FB.a.onAuthStateChanged(FB.auth, async u=>{
+      if(u){
+        user = u; mode = 'cloud'; view = 'loading'; render();
+        try{ await loadCloud(); view = 'app'; }
+        catch(e){ authMsg = 'Could not load your teams: '+(e.code||e.message); view = 'auth'; }
+      } else {
+        user = null;
+        let guest = false;
+        try{ guest = localStorage.getItem('softballGuest')==='1'; }catch(e){}
+        if(guest) startLocal(); else { mode = 'local'; view = 'auth'; }
+      }
+      render();
+    });
+  } else {
+    startLocal(); render();
+  }
+}
+async function showShare(id){
+  view = 'share';
+  if(!FB){ shareData = {error:'This link needs the app to be connected to Firebase.'}; render(); return; }
+  try{
+    const s = await FB.fs.getDoc(FB.fs.doc(FB.fdb,'shares',id));
+    shareData = s.exists() ? s.data() : {error:'This link is no longer active.'};
+  }catch(e){ shareData = {error:'Could not load this lineup.'}; }
+  render();
+}
+
+/* ---------- warnings ---------- */
 function warnings(){
   const w = [];
   const counts = {};
@@ -99,14 +301,95 @@ function warnings(){
   return w;
 }
 
-/* ---------- Render ---------- */
+/* ---------- text ---------- */
+function buildText(p){
+  const L = p.lineup, B = p.bench;
+  if(!L.length && !B.length) return 'No players yet.';
+  let t = p.name ? p.name+(p.title?' – '+p.title:'')+'\n\n' : '';
+  const f = L.filter(x=>x.pos).sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos));
+  if(f.length) t += 'STARTING FIELD\n'+f.map(x=>`${x.pos} – ${x.name}`).join('\n')+'\n\n';
+  if(L.length) t += 'BATTING ORDER\n'+L.map((x,i)=>`${i+1}. ${x.name}`).join('\n')+'\n';
+  if(B.length) t += '\nBENCH\n'+B.map(x=>x.name).join('\n')+'\n';
+  return t.trim();
+}
+function currentPayload(){ return {current:true, name:state.name, lineup:state.lineup, bench:state.bench}; }
+
+/* ---------- field svg ---------- */
+function fieldSvg(lineup, interactive){
+  let svg = `<svg viewBox="0 0 400 390" role="img" aria-label="Field diagram">
+    <rect width="400" height="390" rx="12" fill="var(--field)"/>
+    <path d="M200 350 L20 130 A250 250 0 0 1 380 130 Z" fill="#8bc34a" opacity=".45"/>
+    <path d="M200 335 L300 235 L200 135 L100 235 Z" fill="#c68a4d" stroke="#fff" stroke-width="3"/>
+    <path d="M200 335 L20 120 M200 335 L380 120" stroke="#fff" stroke-width="2" opacity=".8"/>
+    <circle cx="200" cy="245" r="9" fill="#a8703a" stroke="#fff" stroke-width="2"/>
+    <rect x="293" y="228" width="14" height="14" fill="#fff" transform="rotate(45 300 235)"/>
+    <rect x="193" y="128" width="14" height="14" fill="#fff" transform="rotate(45 200 135)"/>
+    <rect x="93" y="228" width="14" height="14" fill="#fff" transform="rotate(45 100 235)"/>
+    <polygon points="200,350 190,340 190,332 210,332 210,340" fill="#fff"/>`;
+  Object.keys(FIELD_XY).forEach(pos=>{
+    const xy = FIELD_XY[pos], x = xy[0], y = xy[1];
+    const here = lineup.filter(p=>p.pos===pos);
+    if(!here.length){
+      svg += `<g class="${interactive?'pl':''}" ${interactive?`data-act="emptyspot" data-pos="${pos}"`:''}><circle cx="${x}" cy="${y}" r="19" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-dasharray="4 3"/>
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${pos}</text></g>`;
+    } else {
+      const p = here[0];
+      const n = lineup.indexOf(p)+1;
+      const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
+      const picked = interactive && swapFrom===p.id;
+      const stroke = picked ? '#f9a825' : (here.length>1 ? '#c62828' : '#1b5e20');
+      svg += `<g class="${interactive?'pl':''}" ${interactive?`data-act="fieldtap" data-id="${p.id}"`:''}>
+        <circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${stroke}" stroke-width="${picked?5:3}"/>
+        <text x="${x}" y="${y-2}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b5e20">${pos}</text>
+        <text x="${x}" y="${y+10}" text-anchor="middle" font-size="9" fill="#444">#${n}</text>
+        <rect x="${x-38}" y="${y+22}" width="76" height="16" rx="8" fill="rgba(0,0,0,.65)"/>
+        <text x="${x}" y="${y+34}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">${esc(nm)}</text></g>`;
+    }
+  });
+  return svg+'</svg>';
+}
+
+/* ---------- render ---------- */
 function render(){
+  document.body.classList.toggle('bare', view!=='app');
+  const m = $('main');
+  if(view==='loading'){ m.innerHTML = '<div class="empty">Loading…</div>'; return; }
+  if(view==='auth'){ m.innerHTML = renderAuth(); return; }
+  if(view==='share'){ m.innerHTML = renderShare(); return; }
+  $('teamBtn').textContent = state.name+' ▾';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
-  const m = document.getElementById('main');
   if(tab==='lineup') m.innerHTML = renderLineup();
   else if(tab==='field') m.innerHTML = renderField();
   else if(tab==='bench') m.innerHTML = renderBench();
-  else m.innerHTML = renderAdd();
+  else if(tab==='add') m.innerHTML = renderAdd();
+  else m.innerHTML = renderLists();
+}
+
+function renderAuth(){
+  return `<div class="card" style="margin-top:20px">
+    <h2 style="font-size:20px">🥎 Lineup Manager</h2>
+    <p class="muted">Sign in to keep your teams and lineups on any device.</p>
+    <input type="text" id="authEmail" placeholder="Email" autocomplete="email" inputmode="email" style="width:100%;margin-bottom:8px">
+    <input type="password" id="authPw" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:100%;margin-bottom:8px">
+    <div class="bar"><button class="b" data-act="auth-signin">Sign in</button><button class="b alt" data-act="auth-signup">Create account</button></div>
+    <div class="bar"><button class="b alt" data-act="auth-google" style="width:100%">Continue with Google</button></div>
+    <div class="muted" id="authMsg" style="margin-top:10px;min-height:18px">${esc(authMsg)}</div>
+    <div class="bar"><button class="b alt sm" data-act="auth-reset">Forgot password?</button><button class="b alt sm" data-act="guest">Use without an account</button></div>
+  </div>`;
+}
+
+function renderShare(){
+  const d = shareData;
+  if(!d || d.error){
+    return `<div class="card" style="margin-top:20px"><h2>Lineup</h2><p>${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
+  }
+  const L = d.lineup||[], B = d.bench||[];
+  let h = `<div class="card"><h2 style="font-size:20px">${esc(d.teamName||'Team')}</h2><div class="muted">Updated ${esc(new Date(d.updated||Date.now()).toLocaleString())}</div></div>`;
+  h += `<div class="card"><h2>Field</h2>${fieldSvg(L,false)}</div>`;
+  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${esc(p.name)}</b></div><span class="muted">${esc(p.pos||'')}</span></div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
+  if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${esc(p.name)}</b></div></div>`).join('')}</div>`;
+  h += `<div style="text-align:center"><a class="b alt" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
+  return h;
 }
 
 function renderLineup(){
@@ -132,52 +415,12 @@ function renderLineup(){
     </div>`;
   });
   h += `</div>`;
-  h += `<div class="card"><h2>Lineup as text</h2><pre id="txt">${esc(lineupText())}</pre>
-    <div class="bar"><button class="b alt sm" data-act="copy">Copy text</button></div></div>`;
+  h += `<div class="card"><h2>Lineup as text</h2><pre id="txt">${esc(buildText(currentPayload()))}</pre>
+    <div class="bar"><button class="b alt sm" data-act="copy">Copy text</button><button class="b sm" data-act="send">Send…</button></div></div>`;
   return h;
 }
 
-function lineupText(){
-  if(!state.lineup.length && !state.bench.length) return 'No players yet.';
-  let t = 'BATTING ORDER\n';
-  state.lineup.forEach((p,i)=>{ t += `${i+1}. ${p.name} - ${p.pos||'no pos'}\n`; });
-  t += '\nBENCH\n';
-  t += state.bench.length ? state.bench.map(p=>'• '+p.name).join('\n') : '(none)';
-  return t;
-}
-
 function renderField(){
-  let svg = `<svg viewBox="0 0 400 390" role="img" aria-label="Field diagram">
-    <rect width="400" height="390" rx="12" fill="var(--field)"/>
-    <path d="M200 350 L20 130 A250 250 0 0 1 380 130 Z" fill="#8bc34a" opacity=".45"/>
-    <path d="M200 335 L300 235 L200 135 L100 235 Z" fill="#c68a4d" stroke="#fff" stroke-width="3"/>
-    <path d="M200 335 L20 120 M200 335 L380 120" stroke="#fff" stroke-width="2" opacity=".8"/>
-    <circle cx="200" cy="245" r="9" fill="#a8703a" stroke="#fff" stroke-width="2"/>
-    <rect x="293" y="228" width="14" height="14" fill="#fff" transform="rotate(45 300 235)"/>
-    <rect x="193" y="128" width="14" height="14" fill="#fff" transform="rotate(45 200 135)"/>
-    <rect x="93" y="228" width="14" height="14" fill="#fff" transform="rotate(45 100 235)"/>
-    <polygon points="200,350 190,340 190,332 210,332 210,340" fill="#fff"/>`;
-  Object.keys(FIELD_XY).forEach(pos=>{
-    const [x,y] = FIELD_XY[pos];
-    const here = state.lineup.filter(p=>p.pos===pos);
-    if(!here.length){
-      svg += `<g class="pl" data-act="emptyspot" data-pos="${pos}"><circle cx="${x}" cy="${y}" r="19" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-dasharray="4 3"/>
-        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${pos}</text></g>`;
-    } else {
-      const p = here[0];
-      const n = state.lineup.indexOf(p)+1;
-      const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
-      const picked = swapFrom===p.id;
-      const stroke = picked ? '#f9a825' : (here.length>1 ? '#c62828' : '#1b5e20');
-      svg += `<g class="pl" data-act="fieldtap" data-id="${p.id}">
-        <circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${stroke}" stroke-width="${picked?5:3}"/>
-        <text x="${x}" y="${y-2}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b5e20">${pos}</text>
-        <text x="${x}" y="${y+10}" text-anchor="middle" font-size="9" fill="#444">#${n}</text>
-        <rect x="${x-38}" y="${y+22}" width="76" height="16" rx="8" fill="rgba(0,0,0,.65)"/>
-        <text x="${x}" y="${y+34}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">${esc(nm)}</text></g>`;
-    }
-  });
-  svg += `</svg>`;
   const extras = state.lineup.filter(p=>p.pos==='DP'||p.pos==='FLEX');
   const w = warnings();
   let h = '';
@@ -187,7 +430,7 @@ function renderField(){
   } else if(w.length){
     h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
   }
-  h += `<div class="card"><h2>Field</h2>${svg}<div class="muted" style="margin-top:6px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
+  h += `<div class="card"><h2>Field</h2>${fieldSvg(state.lineup,true)}<div class="muted" style="margin-top:6px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
   if(extras.length){
     h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b> <span class="muted">${p.pos}</span></div></div>`).join('')}</div>`;
   }
@@ -204,8 +447,7 @@ function renderBench(){
       <button class="b alt sm" data-act="removebench" data-id="${p.id}">Remove</button>
     </div>`;
   });
-  h += `</div>`;
-  return h;
+  return h+`</div>`;
 }
 
 function renderAdd(){
@@ -234,11 +476,33 @@ function renderAdd(){
   </div>`;
 }
 
-/* ---------- Modal ---------- */
-function modal(html){
-  document.getElementById('modalRoot').innerHTML = `<div class="modal" data-act="closemodal"><div class="box">${html}</div></div>`;
+function renderLists(){
+  let h = `<div class="card"><h2>Save current lineup</h2>
+    <div class="row" style="border:0"><input type="text" id="listName" placeholder="e.g. vs Metro Marvel" style="flex:1;min-width:0"><button class="b" data-act="savelist">Save</button></div>
+    <p class="muted" style="margin-bottom:0">Saves a copy of the batting order, positions and bench for ${esc(state.name)}.</p></div>`;
+  h += `<div class="card"><h2>Saved lists (${state.lists.length})</h2>`;
+  if(!state.lists.length) h += `<div class="empty">No saved lists yet.</div>`;
+  state.lists.forEach(l=>{
+    h += `<div class="row" style="flex-wrap:wrap">
+      <div class="name"><b>${esc(l.name)}</b><div class="muted">${l.lineup.length} batting, ${l.bench.length} bench · ${esc(fmtDate(l.saved))}</div></div>
+      <button class="b sm" data-act="loadlist" data-lid="${l.id}">Load</button>
+      <button class="b alt sm" data-act="sendlist" data-lid="${l.id}">Send</button>
+      <button class="b alt sm" data-act="dellist" data-lid="${l.id}">Delete</button>
+    </div>`;
+  });
+  return h+`</div>`;
 }
-function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+/* ---------- modal ---------- */
+function modal(html){
+  $('modalRoot').innerHTML = `<div class="modal" data-act="closemodal"><div class="box">${html}</div></div>`;
+}
+function closeModal(){ $('modalRoot').innerHTML=''; }
+function confirmModal(title, text, yesAct, yesLabel, extraAttrs){
+  modal(`<h3>${esc(title)}</h3><p>${esc(text)}</p>
+    <div class="bar"><button class="b red" data-act="${yesAct}" ${extraAttrs||''}>${esc(yesLabel)}</button>
+    <button class="b alt" data-act="closemodal">Cancel</button></div>`);
+}
 
 function openSubOut(id){
   const p = state.lineup[findLineup(id)];
@@ -273,14 +537,64 @@ function doSub(outId, inId){
   state.bench[j] = {id:out.id, name:out.name};
   save(); closeModal(); render();
 }
-function openReset(){
-  modal(`<h3>Reset everything?</h3>
-    <p>This clears the whole lineup, all positions, and the bench. It can't be undone.</p>
-    <div class="bar"><button class="b red" data-act="confirmreset">Yes, clear all players</button>
-    <button class="b alt" data-act="closemodal">Cancel</button></div>`);
+
+/* ---------- teams ---------- */
+function openTeams(){
+  modal(`<h3>Your teams</h3>
+    ${db.order.map(id=>{ const t=db.teams[id]; return `<button class="b ${id===db.current?'':'alt'} pick" data-act="pickteam" data-id="${id}"><span>${esc(t.name)}</span><span>${id===db.current?'✓':''}</span></button>`; }).join('')}
+    <div class="row" style="border:0;padding-top:10px"><input type="text" id="newTeamName" placeholder="New team name" style="flex:1;min-width:0"><button class="b" data-act="addteam">Add</button></div>
+    <div class="bar"><button class="b alt sm" data-act="renameteam">Rename this team</button><button class="b alt sm" data-act="delteamask">Delete this team</button></div>
+    <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+}
+function openAccount(){
+  if(mode==='cloud' && user){
+    modal(`<h3>Account</h3><p>Signed in as <b>${esc(user.email||user.displayName||'your account')}</b>.</p>
+      <p class="muted">Your teams are saved to your account. If you use another device, sign in there and your teams will load. Changes made on another device show up the next time you open the app.</p>
+      <div class="bar"><button class="b red" data-act="signout">Sign out</button><button class="b alt" data-act="closemodal">Close</button></div>`);
+  } else {
+    modal(`<h3>This device only</h3>
+      <p class="muted">Your teams are saved on this phone only.${CLOUD_ON?' Sign in to save them to an account and use them on any device.':' Account sign-in has not been set up yet.'}</p>
+      <div class="bar">${CLOUD_ON?'<button class="b" data-act="gosignin">Sign in / create account</button>':''}<button class="b alt" data-act="closemodal">Close</button></div>`);
+  }
 }
 
-/* ---------- Field taps: single = sub, double = swap ---------- */
+/* ---------- send ---------- */
+function shareUrl(){ return location.origin+location.pathname+'?share='+state.shareId; }
+function openSend(payload){
+  sendPayload = payload;
+  const text = buildText(payload);
+  const subj = payload.name+(payload.title?' - '+payload.title:'')+' lineup';
+  let h = `<h3>Send team list</h3><pre>${esc(text)}</pre><div class="bar">`;
+  if(navigator.share) h += `<button class="b" data-act="sendshare">Share…</button>`;
+  h += `<button class="b alt" data-act="sendcopy">Copy text</button>
+    <a class="b alt" href="mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}">Email</a>
+    <a class="b alt" href="sms:?&body=${encodeURIComponent(text)}">Text</a></div>`;
+  if(payload.current){
+    h += `<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`;
+    if(mode==='cloud'){
+      if(state.shareId){
+        h += `<b>Live link</b><div class="muted">Anyone with this link sees the field, batting order and bench. It updates when you change the lineup.</div>
+          <div class="linkbox">${esc(shareUrl())}</div>
+          <div class="bar"><button class="b sm" data-act="linkcopy">Copy link</button>
+          ${navigator.share?'<button class="b sm" data-act="linkshare">Share link</button>':''}
+          <button class="b alt sm" data-act="linkstop">Stop sharing</button></div>`;
+      } else {
+        h += `<b>Live link</b><div class="muted">Create a link to a read-only page of this lineup that updates when you change it.</div>
+          <div class="bar"><button class="b sm" data-act="linkmake">Create link</button></div>`;
+      }
+    } else {
+      h += `<div class="muted">Sign in to create a live link anyone can open.</div>`;
+    }
+  }
+  h += `<div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`;
+  modal(h);
+}
+async function copyText(txt, okMsg){
+  try{ await navigator.clipboard.writeText(txt); toast(okMsg||'Copied'); }
+  catch(e){ toast('Could not copy'); }
+}
+
+/* ---------- field taps: single = sub, double = swap ---------- */
 function swapPositions(aId, bId){
   const i = findLineup(aId), j = findLineup(bId);
   if(i<0||j<0) return;
@@ -307,7 +621,7 @@ function fieldTap(id){
   tapTimer = setTimeout(()=>{ lastTap={id:null,t:0}; openSubOut(id); }, 350);
 }
 
-/* ---------- Smart list parsing ---------- */
+/* ---------- smart list parsing ---------- */
 const POS_MAP = {'18':'1B','IB':'1B','28':'2B','38':'3B','S5':'SS','55':'SS','EP':'FLEX','DH':'DP','EH':'DP','BENCH':'BN','SUB':'BN'};
 function normPos(tok){
   const t = String(tok).toUpperCase();
@@ -357,7 +671,6 @@ function sameName(a,b){
   if(ka===kb) return true;
   return ka.length>=4 && kb.length>=4 && lev(ka,kb)<=1;
 }
-
 function parseSmart(text){
   const lines = String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   let section = '';
@@ -385,7 +698,6 @@ function parseSmart(text){
       if(okName(pn)) bench.push({name:pn});
       return;
     }
-    const tryFieldFirst = section!=='bat';
     const takeField = () => {
       if(!fieldOk) return false;
       if(fpos==='BN') bench.push({name:fname}); else field.push({pos:fpos, name:fname});
@@ -396,7 +708,7 @@ function parseSmart(text){
       bat.push(batEntry);
       return true;
     };
-    if(tryFieldFirst){ if(takeField() || takeBat()) return; }
+    if(section!=='bat'){ if(takeField() || takeBat()) return; }
     else { if(takeBat() || takeField()) return; }
     const sp = splitInlinePos(line);
     if(sp.pos && okName(sp.name)) loose.push({name:sp.name, pos:sp.pos});
@@ -434,14 +746,14 @@ function formatClean(r){
   return a.concat(b).join('\n');
 }
 
-/* ---------- Import ---------- */
+/* ---------- import ---------- */
 function setStatus(msg){
   statusMsg = msg;
-  const s = document.getElementById('ocrStatus');
+  const s = $('ocrStatus');
   if(s) s.textContent = msg;
 }
 function doImport(replace){
-  const box = document.getElementById('importBox');
+  const box = $('importBox');
   const r = parseSmart(box ? box.value : importText);
   if(!r.lineup.length && !r.bench.length){
     setStatus('No players found. Make sure the list has names with positions and/or a numbered batting order.');
@@ -454,13 +766,12 @@ function doImport(replace){
   importText = ''; statusMsg = '';
   save(); tab = 'lineup'; closeModal(); render();
 }
-
 async function runOCR(file){
   ocrBusy = true; statusMsg = ''; render();
   try{
     if(typeof Tesseract==='undefined') throw new Error('OCR library did not load (check your internet connection).');
     const res = await Tesseract.recognize(file, 'eng', {
-      logger: m => { const s=document.getElementById('ocrStatus'); if(s && m.status) s.textContent = m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''); }
+      logger: m => { const s=$('ocrStatus'); if(s && m.status) s.textContent = m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''); }
     });
     const raw = res.data.text.trim();
     const r = parseSmart(raw);
@@ -480,18 +791,79 @@ async function runOCR(file){
   }
 }
 
-/* ---------- Events ---------- */
-document.addEventListener('click', e=>{
+/* ---------- events ---------- */
+document.addEventListener('click', async e=>{
   const t = e.target.closest('[data-tab],[data-act]');
   if(!t) return;
   if(t.dataset.tab){ tab = t.dataset.tab; swapFrom = null; render(); return; }
   const act = t.dataset.act, id = t.dataset.id;
+
   if(act==='closemodal'){
     if(t.classList.contains('modal') && e.target!==t) return;
     closeModal();
   }
-  else if(act==='reset'){ openReset(); }
-  else if(act==='confirmreset'){ state={lineup:[],bench:[]}; importText=''; statusMsg=''; swapFrom=null; save(); closeModal(); render(); }
+  else if(act.indexOf('auth-')===0){ authAction(act.slice(5)); }
+  else if(act==='guest'){
+    try{ localStorage.setItem('softballGuest','1'); }catch(err){}
+    startLocal(); render();
+  }
+  else if(act==='gosignin'){
+    try{ localStorage.removeItem('softballGuest'); }catch(err){}
+    view = 'auth'; closeModal(); render();
+  }
+  else if(act==='signout'){
+    closeModal();
+    await flush();
+    try{ localStorage.removeItem('softballGuest'); }catch(err){}
+    try{ await FB.a.signOut(FB.auth); }catch(err){ toast('Could not sign out'); }
+  }
+  else if(act==='account'){ openAccount(); }
+  else if(act==='teams'){ openTeams(); }
+  else if(act==='pickteam'){ useTeam(id); closeModal(); tab = 'lineup'; render(); }
+  else if(act==='addteam'){
+    const n = val('newTeamName');
+    if(!n) return;
+    const nt = newTeam(n);
+    db.teams[nt.id] = nt; db.order.push(nt.id);
+    useTeam(nt.id); save(nt); closeModal(); tab = 'add'; render();
+  }
+  else if(act==='renameteam'){
+    modal(`<h3>Rename team</h3><input type="text" id="renameInput" value="${esc(state.name)}" style="width:100%">
+      <div class="bar"><button class="b" data-act="dorename">Save</button><button class="b alt" data-act="closemodal">Cancel</button></div>`);
+  }
+  else if(act==='dorename'){
+    const n = val('renameInput');
+    if(!n) return;
+    state.name = n; save(); closeModal(); render();
+  }
+  else if(act==='delteamask'){
+    if(db.order.length<2){
+      modal(`<h3>Can't delete</h3><p>You need at least one team. Add another team first.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+    } else {
+      confirmModal('Delete '+state.name+'?', 'This deletes the team, its lineup, bench and all its saved lists. It can\'t be undone.', 'dodelteam', 'Yes, delete team');
+    }
+  }
+  else if(act==='dodelteam'){
+    const dead = state;
+    db.order = db.order.filter(x=>x!==dead.id);
+    delete db.teams[dead.id];
+    delete dirty[dead.id];
+    if(mode==='cloud' && FB && user){
+      try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'users',user.uid,'teams',dead.id)); }catch(err){ toast('Could not delete from your account'); }
+      if(dead.shareId){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'shares',dead.shareId)); }catch(err){} }
+    } else {
+      try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(err){}
+    }
+    useTeam(db.order[0]); closeModal(); render();
+  }
+  else if(act==='reset'){
+    confirmModal('Reset everything?', 'This clears the lineup, all positions and the bench for '+state.name+'. Saved lists are kept. It can\'t be undone.', 'confirmreset', 'Yes, clear all players');
+  }
+  else if(act==='confirmreset'){
+    state.lineup = []; state.bench = [];
+    importText = ''; statusMsg = ''; swapFrom = null;
+    save(); closeModal(); render();
+  }
   else if(act==='up'||act==='down'){
     const i = findLineup(id), k = act==='up'?i-1:i+1;
     if(i>=0 && k>=0 && k<state.lineup.length){ [state.lineup[i],state.lineup[k]]=[state.lineup[k],state.lineup[i]]; save(); render(); }
@@ -516,29 +888,80 @@ document.addEventListener('click', e=>{
   else if(act==='remove'){ const i=findLineup(id); if(i>=0){ state.lineup.splice(i,1); save(); render(); } }
   else if(act==='removebench'){ const i=findBench(id); if(i>=0){ state.bench.splice(i,1); save(); render(); } }
   else if(act==='addlineup'||act==='addbench'){
-    const n = document.getElementById('newName').value.trim();
+    const n = val('newName');
     if(!n) return;
-    const pos = document.getElementById('newPos').value;
+    const pos = $('newPos').value;
     if(act==='addlineup') state.lineup.push({id:uid(),name:n,pos});
     else state.bench.push({id:uid(),name:n});
     save(); render();
   }
   else if(act==='import'){ doImport(false); }
   else if(act==='importreplacecheck'){
-    modal(`<h3>Replace the current lineup?</h3>
-      <p>This clears the current batting order, positions and bench, then adds the players from the box.</p>
-      <div class="bar"><button class="b red" data-act="doreplace">Yes, replace</button>
-      <button class="b alt" data-act="closemodal">Cancel</button></div>`);
+    confirmModal('Replace the current lineup?', 'This clears the current batting order, positions and bench, then adds the players from the box.', 'doreplace', 'Yes, replace');
   }
   else if(act==='doreplace'){ doImport(true); }
-  else if(act==='copy'){
-    const txt = lineupText();
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>{ t.textContent='Copied!'; setTimeout(()=>t.textContent='Copy text',1200); });
+  else if(act==='copy'){ copyText(buildText(currentPayload()), 'Copied'); }
+  else if(act==='send'){ if(view==='app') openSend(currentPayload()); }
+  else if(act==='sendcopy'){ if(sendPayload) copyText(buildText(sendPayload), 'Copied'); }
+  else if(act==='sendshare'){
+    if(!sendPayload) return;
+    const data = {title:sendPayload.name, text:buildText(sendPayload)};
+    try{ await navigator.share(data); }catch(err){}
+  }
+  else if(act==='linkmake'){
+    if(mode!=='cloud') return;
+    try{
+      state.shareId = FB.fs.doc(FB.fs.collection(FB.fdb,'shares')).id;
+      await publishShareFor(state);
+      save();
+      openSend(currentPayload());
+    }catch(err){
+      state.shareId = null;
+      toast('Could not create link: '+(err.code||err.message));
+    }
+  }
+  else if(act==='linkcopy'){ if(state.shareId) copyText(shareUrl(), 'Link copied'); }
+  else if(act==='linkshare'){
+    if(state.shareId){ try{ await navigator.share({title:state.name+' lineup', url:shareUrl()}); }catch(err){} }
+  }
+  else if(act==='linkstop'){
+    const sid = state.shareId;
+    state.shareId = null; save();
+    if(sid && FB){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'shares',sid)); }catch(err){} }
+    openSend(currentPayload());
+  }
+  else if(act==='savelist'){
+    const n = val('listName') || ('Lineup '+fmtDate(Date.now()));
+    state.lists.unshift({id:uid(), name:n, lineup:JSON.parse(JSON.stringify(state.lineup)), bench:JSON.parse(JSON.stringify(state.bench)), saved:Date.now()});
+    save(); render(); toast('List saved');
+  }
+  else if(act==='loadlist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    confirmModal('Load "'+l.name+'"?', 'This replaces the current lineup and bench for '+state.name+'. Save the current one first if you want to keep it.', 'doloadlist', 'Yes, load it', `data-lid="${l.id}"`);
+  }
+  else if(act==='doloadlist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    state.lineup = JSON.parse(JSON.stringify(l.lineup));
+    state.bench = JSON.parse(JSON.stringify(l.bench));
+    swapFrom = null; save(); closeModal(); tab = 'lineup'; render();
+  }
+  else if(act==='sendlist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    openSend({current:false, name:state.name, title:l.name, lineup:l.lineup, bench:l.bench});
+  }
+  else if(act==='dellist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    confirmModal('Delete "'+l.name+'"?', 'This removes the saved list. It can\'t be undone.', 'dodellist', 'Yes, delete', `data-lid="${l.id}"`);
+  }
+  else if(act==='dodellist'){
+    state.lists = state.lists.filter(x=>x.id!==t.dataset.lid);
+    save(); closeModal(); render();
   }
 });
 
 document.addEventListener('change', e=>{
   const t = e.target;
+  if(view!=='app') return;
   if(t.dataset.setpos){ const i=findLineup(t.dataset.setpos); if(i>=0){ state.lineup[i].pos=t.value; save(); render(); } }
   else if(t.dataset.rename){ const i=findLineup(t.dataset.rename); if(i>=0){ state.lineup[i].name=t.value.trim()||state.lineup[i].name; save(); render(); } }
   else if(t.dataset.renamebench){ const i=findBench(t.dataset.renamebench); if(i>=0){ state.bench[i].name=t.value.trim()||state.bench[i].name; save(); render(); } }
@@ -546,7 +969,7 @@ document.addEventListener('change', e=>{
 });
 document.addEventListener('input', e=>{ if(e.target.id==='importBox') importText = e.target.value; });
 
-render();
+boot();
 </script>
 </body>
 </html>
