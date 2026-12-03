@@ -11,17 +11,22 @@
 :root[data-theme="dark"]{--bg:#0e1410;--card:#19221b;--text:#e9f0ea;--muted:#98aa9c;--line:#2a362c;--shadow:0 1px 2px rgba(0,0,0,.4)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);touch-action:manipulation}
-header{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 62%,#000));color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;min-height:62px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-header .team{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:7px 12px 7px 8px;font-size:17px;font-weight:800;text-align:left}
-header .team .emo{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+header{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 62%,#000));color:#fff;padding:10px 10px;display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:5;min-height:62px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header .team{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:7px 10px 7px 7px;font-size:16px;font-weight:800;text-align:left}
+header .team .emo{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 header .team .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ib{width:42px;height:42px;border-radius:13px;border:0;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ib{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ib.on{background:#fff;color:var(--brand)}
 .ib span,.tabs span{display:flex}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
-nav.tabs button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:6px 0;border-radius:12px}
-nav.tabs button.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+nav.tabs .trow{display:flex;padding:8px 6px 0}
+nav.tabs .trow button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:8px 0;border-radius:12px}
+nav.tabs .trow button.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.credit{min-height:58px;padding:6px 16px env(safe-area-inset-bottom);font-size:11px;color:var(--muted);display:flex;align-items:flex-start}
+.credit-inline{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 6px}
 body.bare header,body.bare nav.tabs{display:none}
-main{max-width:620px;margin:0 auto;padding:14px 12px 110px}
+main{max-width:620px;margin:0 auto;padding:14px 12px 170px}
+body.bare main{padding-bottom:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
 h2{font-size:17px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
 .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -36,7 +41,7 @@ h2{font-size:17px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
 select,input[type=text],input[type=password],textarea{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
 select option{color:#111;background:#fff}
 select.pos{width:66px;padding:9px 4px;border:0;border-radius:999px;color:#fff;font-weight:800;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
-.b{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;cursor:pointer}
+.b{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;cursor:pointer;font-family:inherit}
 .b.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
 .b.red{background:var(--red);color:#fff}
 .b.sm{padding:7px 10px;font-size:13px;border-radius:10px}
@@ -73,24 +78,43 @@ svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-u
 .emb{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:24px}
 .emb.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 15%,var(--card))}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px;border-radius:9px;font-weight:700;font-size:14px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);padding:10px 6px;border-radius:9px;font-weight:700;font-size:14px;font-family:inherit}
 .seg button.on{background:var(--brand);color:#fff}
+.seg button:disabled{opacity:.5}
 .banner{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 62%,#000));color:#fff;border-radius:20px;padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:14px;box-shadow:var(--shadow)}
 .banner .emo{width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
 .banner .bt{font-size:22px;font-weight:800;line-height:1.15}
 .banner .bs{opacity:.85;font-size:13px;margin-top:3px}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;display:none}
+.tcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);color:var(--text);font-family:inherit}
+.tcard .tbadge{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--tc) 16%,var(--bg));display:flex;align-items:center;justify-content:center;font-size:25px;flex:none}
+.tcard .tinfo{flex:1;min-width:0}
+.tcard .tname{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.tag.on{background:color-mix(in srgb,var(--brand) 14%,var(--card));color:var(--brand);border-color:transparent}
+.chev{font-size:26px;color:var(--muted)}
+.codebox{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.code{font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0}
+.dots{display:flex;gap:7px;justify-content:center;margin:16px 0}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--brand);width:22px;border-radius:5px}
+.onb{text-align:center}
+.onb .big{font-size:62px;line-height:1.1;margin:6px 0}
+.onb h3{font-size:22px}
+.onb p{color:var(--muted);font-size:15px;line-height:1.45;margin:0}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;display:none}
 </style>
 </head>
 <body>
 <header>
   <button class="team" id="teamBtn" data-act="teams"></button>
+  <button class="ib" data-act="home" aria-label="Home"><span data-ic="home"></span></button>
   <button class="ib" data-act="send" aria-label="Send team list"><span data-ic="send"></span></button>
   <button class="ib" data-act="reset" aria-label="Reset lineup"><span data-ic="trash"></span></button>
   <button class="ib" data-act="account" aria-label="Account"><span data-ic="user"></span></button>
 </header>
 <main id="main"></main>
-<nav class="tabs" id="tabs"></nav>
+<nav class="tabs"><div class="trow" id="tabrow"></div><div class="credit">Built by Wilbur Congalton</div></nav>
 <div id="modalRoot"></div>
 <div id="toast"></div>
 
@@ -118,12 +142,21 @@ const DEF_COLOR = '#2e7d32', DEF_EMOJI = '🥎';
 const COLORS = ['#2e7d32','#1565c0','#c62828','#1a237e','#6a1b9a','#ef6c00','#00838f','#263238'];
 const EMOJIS = ['🥎','⚾','🦁','🐻','🦅','🔥','⭐','🏆','⚡','🐯','🦈','🐍'];
 const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['add','Add'],['lists','Lists']];
+const ONB = [
+  {e:'🥎',t:'Welcome to Lineup Manager',d:'Build your softball lineup, run subs during the game and share it with your team. Here’s a quick tour.'},
+  {e:'📷',t:'Add your players',d:'On the Add tab, scan a photo of your coach’s message or type a list. It picks out the starting field and batting order and ignores everything else.'},
+  {e:'🏟️',t:'Run the field',d:'Tap a player on the Field tab to sub them out for someone on the bench. Double-tap a player to swap positions with another player.'},
+  {e:'🪑',t:'Bench and subs',d:'Players on the Bench tab can be subbed in any time. They take the batting spot and position of the player they replace.'},
+  {e:'👥',t:'Teams and collaboration',d:'Tap the house button to see all your teams. Make a team Solo, or Collaborative so other coaches can join with a code and edit it with you.'},
+  {e:'📤',t:'Save and send',d:'Save game lists on the Lists tab. Use the send button to share your lineup by text or email, or create a live link anyone can open.'}
+];
 const ICONS = {
   lineup:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/>',
   field:'<path d="M12 3l9 9-9 9-9-9z"/>',
   bench:'<path d="M5 11h14M6 11V6h12v5M6 11v8M18 11v8M4 15h16"/>',
   add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   lists:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
   send:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
@@ -137,6 +170,7 @@ let view = 'loading';
 let db = {teams:{}, order:[], current:null};
 let state = null;
 let tab = 'lineup';
+let homeOpen = false;
 let ocrBusy = false;
 let importText = '';
 let statusMsg = '';
@@ -150,6 +184,10 @@ let toastTimer = null;
 let saveTimer = null;
 let dirty = {};
 let animIds = new Set();
+let unsub = null;
+let pendingSwitch = null;
+let onbStep = 0;
+let ntMode = 'solo', ntName = '';
 
 /* ---------- theme ---------- */
 function curTheme(){ try{ return localStorage.getItem('softballTheme')||'auto'; }catch(e){ return 'auto'; } }
@@ -165,6 +203,7 @@ function $(id){ return document.getElementById(id); }
 function val(id){ const e=$(id); return e ? e.value.trim() : ''; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function posOptions(sel){
   return '<option value="">—</option>'+POS.map(p=>`<option ${p===sel?'selected':''}>${p}</option>`).join('');
 }
@@ -179,18 +218,26 @@ function findLineup(id){ return state.lineup.findIndex(p=>p.id===id); }
 function findBench(id){ return state.bench.findIndex(p=>p.id===id); }
 function toast(msg){
   const t=$('toast'); t.textContent=msg; t.style.display='block';
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.style.display='none'; },2600);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.style.display='none'; },2800);
 }
 function fmtDate(ms){ try{ return new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(e){ return ''; } }
+function typing(){
+  const a = document.activeElement;
+  return !!a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT') && !!$('main').contains(a);
+}
+function creditInline(){ return '<div class="credit-inline">Built by Wilbur Congalton</div>'; }
+function isOwner(t){ return !t.owner || !user || t.owner===user.uid; }
 
 /* ---------- data layer ---------- */
 function newTeam(name, lineup, bench){
-  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, color:DEF_COLOR, emoji:DEF_EMOJI, created:Date.now(), updated:Date.now()};
+  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, color:DEF_COLOR, emoji:DEF_EMOJI,
+    owner:user?user.uid:null, members:user?[user.uid]:[], collaborative:false, code:null, created:Date.now(), updated:Date.now()};
 }
 function normTeam(t){
   t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[];
   t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
   t.color = t.color||DEF_COLOR; t.emoji = t.emoji||DEF_EMOJI;
+  t.owner = t.owner||null; t.members = t.members||[]; t.collaborative = !!t.collaborative; t.code = t.code||null;
   return t;
 }
 function loadLocalDb(){
@@ -201,7 +248,9 @@ function loadLocalDb(){
   const d = {teams:{}, order:[], current:null};
   let old = null;
   try{ old = JSON.parse(localStorage.getItem('softballLineupV1')); }catch(e){}
+  const saved = user; user = null;
   const t = newTeam('My Team', old&&old.lineup||[], old&&old.bench||[]);
+  user = saved;
   d.teams[t.id]=t; d.order=[t.id]; d.current=t.id;
   return d;
 }
@@ -209,20 +258,24 @@ function useTeam(id){
   db.current = id; state = db.teams[id]; swapFrom = null;
   try{ localStorage.setItem('softballCurrent'+(user?user.uid:'local'), id); }catch(e){}
 }
-function save(t){
+function save(t, create){
   const tt = t || state;
   tt.updated = Date.now();
   if(mode==='local'){
     try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(e){}
     return;
   }
-  dirty[tt.id] = true;
+  dirty[tt.id] = (create || dirty[tt.id]==='create') ? 'create' : 'update';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flush, 700);
 }
+function teamRef(id){ return FB.fs.doc(FB.fdb,'teams',id); }
+function contentOf(t){
+  return clone({name:t.name, lineup:t.lineup, bench:t.bench, lists:t.lists, shareId:t.shareId||null, color:t.color, emoji:t.emoji, updated:t.updated});
+}
 async function publishShareFor(t){
   const data = {
-    owner:user.uid, teamName:t.name, color:t.color||DEF_COLOR, emoji:t.emoji||DEF_EMOJI,
+    owner:user.uid, teamId:t.id, teamName:t.name, color:t.color||DEF_COLOR, emoji:t.emoji||DEF_EMOJI,
     lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||''})),
     bench:t.bench.map(p=>({name:p.name})),
     updated:Date.now()
@@ -231,15 +284,15 @@ async function publishShareFor(t){
 }
 async function flush(){
   if(mode!=='cloud' || !FB || !user) return;
-  const ids = Object.keys(dirty); dirty = {};
-  for(const id of ids){
+  const kinds = dirty; dirty = {};
+  for(const id of Object.keys(kinds)){
     const t = db.teams[id]; if(!t) continue;
     try{
-      await FB.fs.setDoc(FB.fs.doc(FB.fdb,'users',user.uid,'teams',id), JSON.parse(JSON.stringify(t)));
+      if(kinds[id]==='create') await FB.fs.setDoc(teamRef(id), clone(t));
+      else await FB.fs.updateDoc(teamRef(id), contentOf(t));
       if(t.shareId){ try{ await publishShareFor(t); }catch(e){} }
     }catch(e){
-      dirty[id] = true;
-      toast('Could not sync: '+(e.code||e.message));
+      if(e.code!=='not-found'){ dirty[id] = kinds[id]; toast('Could not sync: '+(e.code||e.message)); }
     }
   }
 }
@@ -256,26 +309,67 @@ async function initFirebase(){
   const app = mods[0].initializeApp(FIREBASE_CONFIG);
   FB = {app:app, a:mods[1], auth:mods[1].getAuth(app), fs:mods[2], fdb:mods[2].getFirestore(app)};
 }
+function teamsQuery(){
+  return FB.fs.query(FB.fs.collection(FB.fdb,'teams'), FB.fs.where('members','array-contains',user.uid));
+}
+async function migrateOld(){
+  try{
+    const oldSnap = await FB.fs.getDocs(FB.fs.collection(FB.fdb,'users',user.uid,'teams'));
+    if(oldSnap.empty) return;
+    const cur = await FB.fs.getDocs(teamsQuery());
+    const have = {}; cur.forEach(d=>{ have[d.id]=1; });
+    for(const d of oldSnap.docs){
+      const t = normTeam(d.data()); t.id = t.id||d.id;
+      t.owner = user.uid; t.members = [user.uid]; t.collaborative = false; t.code = null;
+      if(!have[t.id]) await FB.fs.setDoc(teamRef(t.id), clone(t));
+      try{ await FB.fs.deleteDoc(d.ref); }catch(e){}
+    }
+  }catch(e){}
+}
 async function loadCloud(){
-  const snap = await FB.fs.getDocs(FB.fs.collection(FB.fdb,'users',user.uid,'teams'));
+  await migrateOld();
+  const snap = await FB.fs.getDocs(teamsQuery());
   let teams = [];
   snap.forEach(d=>teams.push(normTeam(d.data())));
-  let seeded = false;
   if(!teams.length){
     const ld = loadLocalDb();
-    teams = ld.order.map(id=>ld.teams[id]);
-    seeded = true;
+    for(const id of ld.order){
+      const t = normTeam(ld.teams[id]);
+      t.owner = user.uid; t.members = [user.uid]; t.collaborative = false; t.code = null;
+      await FB.fs.setDoc(teamRef(t.id), clone(t));
+      teams.push(t);
+    }
   }
   teams.sort((a,b)=>(a.created||0)-(b.created||0));
   db = {teams:{}, order:[], current:null};
-  teams.forEach(t=>{ db.teams[t.id]=t; db.order.push(t.id); if(seeded) dirty[t.id]=true; });
+  teams.forEach(t=>{ db.teams[t.id]=t; db.order.push(t.id); });
   let cur = null;
   try{ cur = localStorage.getItem('softballCurrent'+user.uid); }catch(e){}
   useTeam(db.teams[cur] ? cur : db.order[0]);
-  if(seeded) flush();
+  if(unsub){ unsub(); unsub = null; }
+  unsub = FB.fs.onSnapshot(teamsQuery(), onTeamsSnap, err=>{ toast('Live sync problem: '+(err.code||err.message)); });
+}
+function onTeamsSnap(snap){
+  if(snap.metadata.hasPendingWrites || view!=='app') return;
+  const seen = {};
+  snap.forEach(d=>{
+    const t = normTeam(d.data()); seen[t.id] = 1;
+    if(!dirty[t.id]) db.teams[t.id] = t;
+  });
+  Object.keys(db.teams).forEach(id=>{ if(!seen[id] && !dirty[id]) delete db.teams[id]; });
+  db.order = Object.keys(db.teams).sort((a,b)=>(db.teams[a].created||0)-(db.teams[b].created||0));
+  if(!db.order.length){
+    const nt = newTeam('My Team'); db.teams[nt.id]=nt; db.order=[nt.id]; useTeam(nt.id); save(nt, true);
+  } else if(!db.teams[db.current]){ useTeam(db.order[0]); }
+  else state = db.teams[db.current];
+  if(pendingSwitch && db.teams[pendingSwitch]){
+    useTeam(pendingSwitch); pendingSwitch = null; homeOpen = false; tab = 'lineup';
+  }
+  if(!typing()) render();
 }
 function startLocal(){
   mode = 'local'; user = null;
+  if(unsub){ unsub(); unsub = null; }
   db = loadLocalDb();
   let cur = null;
   try{ cur = localStorage.getItem('softballCurrentlocal'); localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(e){}
@@ -312,10 +406,70 @@ async function authAction(kind){
   }catch(e){ setAuthMsg(friendlyAuthError(e)); }
 }
 
+/* ---------- collaboration ---------- */
+function genCode(){
+  const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const a = new Uint32Array(6); crypto.getRandomValues(a);
+  let s = ''; for(let i=0;i<6;i++) s += ch[a[i]%ch.length];
+  return s;
+}
+async function makeCode(t){
+  for(let i=0;i<6;i++){
+    const c = genCode();
+    const ref = FB.fs.doc(FB.fdb,'joinCodes',c);
+    const ex = await FB.fs.getDoc(ref);
+    if(!ex.exists()){ await FB.fs.setDoc(ref,{teamId:t.id, owner:user.uid, created:Date.now()}); return c; }
+  }
+  throw new Error('Could not create a code, try again');
+}
+async function setCollab(on){
+  const t = state;
+  await flush();
+  if(on){
+    const code = await makeCode(t);
+    await FB.fs.updateDoc(teamRef(t.id),{collaborative:true, code:code});
+    t.collaborative = true; t.code = code;
+  } else {
+    if(t.code){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'joinCodes',t.code)); }catch(e){} }
+    await FB.fs.updateDoc(teamRef(t.id),{collaborative:false, code:null, members:[user.uid]});
+    t.collaborative = false; t.code = null; t.members = [user.uid];
+  }
+}
+async function newCode(){
+  const t = state;
+  await flush();
+  const old = t.code;
+  const code = await makeCode(t);
+  await FB.fs.updateDoc(teamRef(t.id),{code:code});
+  if(old){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'joinCodes',old)); }catch(e){} }
+  t.code = code;
+}
+async function joinTeam(raw){
+  const code = String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<4) throw new Error('Type the full code.');
+  const s = await FB.fs.getDoc(FB.fs.doc(FB.fdb,'joinCodes',code));
+  if(!s.exists()) throw new Error('That code was not found. Check it and try again.');
+  const teamId = s.data().teamId;
+  if(db.teams[teamId]){ useTeam(teamId); homeOpen = false; tab = 'lineup'; return 'already'; }
+  pendingSwitch = teamId;
+  try{ await FB.fs.updateDoc(teamRef(teamId),{members:FB.fs.arrayUnion(user.uid)}); }
+  catch(e){ pendingSwitch = null; throw new Error('Could not join that team. The code may be out of date.'); }
+  return 'joined';
+}
+async function removeTeam(t){
+  if(isOwner(t)){
+    if(t.code){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'joinCodes',t.code)); }catch(e){} }
+    if(t.shareId){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'shares',t.shareId)); }catch(e){} }
+    await FB.fs.deleteDoc(teamRef(t.id));
+  } else {
+    await FB.fs.updateDoc(teamRef(t.id),{members:FB.fs.arrayRemove(user.uid)});
+  }
+}
+
 /* ---------- boot ---------- */
 function buildChrome(){
   document.querySelectorAll('[data-ic]').forEach(e=>{ e.innerHTML = ic(e.dataset.ic); });
-  $('tabs').innerHTML = TABS.map(t=>`<button data-tab="${t[0]}"><span>${ic(t[0],23)}</span>${t[1]}</button>`).join('');
+  $('tabrow').innerHTML = TABS.map(t=>`<button data-tab="${t[0]}"><span>${ic(t[0],24)}</span>${t[1]}</button>`).join('');
 }
 async function boot(){
   buildChrome();
@@ -327,10 +481,23 @@ async function boot(){
     FB.a.onAuthStateChanged(FB.auth, async u=>{
       if(u){
         user = u; mode = 'cloud'; view = 'loading'; render();
-        try{ await loadCloud(); view = 'app'; }
-        catch(e){ authMsg = 'Could not load your teams: '+(e.code||e.message); view = 'auth'; }
+        try{
+          await loadCloud(); view = 'app'; homeOpen = false;
+          const flag = 'softballOnb_'+u.uid;
+          let seen = false;
+          try{ seen = localStorage.getItem(flag)==='1'; }catch(e){}
+          const fresh = u.metadata && u.metadata.creationTime && u.metadata.creationTime===u.metadata.lastSignInTime;
+          render();
+          if(fresh && !seen){ try{ localStorage.setItem(flag,'1'); }catch(e){} openOnboarding(); }
+          return;
+        }
+        catch(e){
+          authMsg = e.code==='permission-denied' ? 'The database rules need updating. Publish the latest Firestore rules, then reload.' : 'Could not load your teams: '+(e.code||e.message);
+          view = 'auth';
+        }
       } else {
         user = null;
+        if(unsub){ unsub(); unsub = null; }
         let guest = false;
         try{ guest = localStorage.getItem('softballGuest')==='1'; }catch(e){}
         if(guest) startLocal(); else { mode = 'local'; view = 'auth'; }
@@ -431,9 +598,11 @@ function render(){
   if(view==='loading'){ m.innerHTML = '<div class="empty">Loading…</div>'; return; }
   if(view==='auth'){ m.innerHTML = renderAuth(); return; }
   if(view==='share'){ m.innerHTML = renderShare(); return; }
-  $('teamBtn').innerHTML = `<span class="emo">${esc(state.emoji)}</span><span class="tn">${esc(state.name)}</span><span>▾</span>`;
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
-  if(tab==='lineup') m.innerHTML = renderLineup();
+  $('teamBtn').innerHTML = `<span class="emo">${esc(state.emoji)}</span><span class="tn">${esc(state.name)}</span>${state.collaborative?'<span>👥</span>':''}<span>▾</span>`;
+  const hb = document.querySelector('[data-act="home"]'); if(hb) hb.classList.toggle('on', homeOpen);
+  document.querySelectorAll('#tabrow button').forEach(b=>b.classList.toggle('on', !homeOpen && b.dataset.tab===tab));
+  if(homeOpen) m.innerHTML = renderHome();
+  else if(tab==='lineup') m.innerHTML = renderLineup();
   else if(tab==='field') m.innerHTML = renderField();
   else if(tab==='bench') m.innerHTML = renderBench();
   else if(tab==='add') m.innerHTML = renderAdd();
@@ -451,20 +620,37 @@ function renderAuth(){
     <div class="bar"><button class="b alt" data-act="auth-google" style="width:100%">Continue with Google</button></div>
     <div class="muted" id="authMsg" style="margin-top:10px;min-height:18px">${esc(authMsg)}</div>
     <div class="bar"><button class="b alt sm" data-act="auth-reset">Forgot password?</button><button class="b alt sm" data-act="guest">Use without an account</button></div>
-  </div>`;
+  </div>${creditInline()}`;
 }
 
 function renderShare(){
   const d = shareData;
   if(!d || d.error){
-    return `<div class="card hero" style="margin-top:24px"><div class="big">🥎</div><h2>Lineup</h2><p class="muted">${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
+    return `<div class="card hero" style="margin-top:24px"><div class="big">🥎</div><h2>Lineup</h2><p class="muted">${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Lineup Manager</a></div>${creditInline()}`;
   }
   const L = d.lineup||[], B = d.bench||[];
   let h = `<div class="banner"><div class="emo">${esc(d.emoji||DEF_EMOJI)}</div><div><div class="bt">${esc(d.teamName||'Team')}</div><div class="bs">Lineup · updated ${esc(new Date(d.updated||Date.now()).toLocaleString())}</div></div></div>`;
   h += `<div class="card"><h2>Field</h2>${fieldSvg(L,false)}</div>`;
   h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${esc(p.name)}</b></div>${p.pos?`<span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${esc(p.pos)}</span>`:''}</div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
   if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${esc(p.name)}</b></div></div>`).join('')}</div>`;
-  h += `<div style="text-align:center"><a class="b alt" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
+  h += `<div style="text-align:center"><a class="b alt" href="${esc(location.pathname)}">Open Lineup Manager</a></div>${creditInline()}`;
+  return h;
+}
+
+function renderHome(){
+  let h = `<div class="card" style="padding-bottom:6px"><h2>Your teams (${db.order.length})</h2>`;
+  db.order.forEach(id=>{
+    const t = db.teams[id];
+    const active = id===db.current;
+    h += `<button class="tcard" style="--tc:${esc(t.color||DEF_COLOR)}" data-act="pickteam" data-id="${id}">
+      <div class="tbadge">${esc(t.emoji||DEF_EMOJI)}</div>
+      <div class="tinfo"><div class="tname">${esc(t.name)}</div>
+        <div class="muted">${t.lineup.length} batting · ${t.bench.length} bench</div>
+        <div class="tags"><span class="tag">${t.collaborative?'👥 Collaborative ('+(t.members.length||1)+')':'🔒 Solo'}</span>${active?'<span class="tag on">Open now</span>':''}</div></div>
+      <span class="chev">›</span></button>`;
+  });
+  h += `</div><div class="bar" style="margin-top:0"><button class="b" data-act="newteam">+ New team</button>${mode==='cloud'?'<button class="b alt" data-act="joinopen">Join with code</button>':''}</div>`;
+  if(mode!=='cloud') h += `<p class="muted" style="margin-top:12px">Sign in to join or create collaborative teams.</p>`;
   return h;
 }
 
@@ -586,6 +772,19 @@ function confirmModal(title, text, yesAct, yesLabel, extraAttrs){
     <button class="b alt" data-act="closemodal">Cancel</button></div>`);
 }
 
+/* onboarding */
+function openOnboarding(){ onbStep = 0; renderOnboarding(); }
+function renderOnboarding(){
+  const s = ONB[onbStep], last = onbStep===ONB.length-1;
+  $('modalRoot').innerHTML = `<div class="sheet-bg still"><div class="sheet onb"><div class="grab"></div>
+    <div class="big">${s.e}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p>
+    <div class="dots">${ONB.map((x,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('')}</div>
+    <div class="bar center">
+      ${onbStep>0?'<button class="b alt" data-act="onbback">Back</button>':'<button class="b alt" data-act="onbdone">Skip</button>'}
+      <button class="b" data-act="${last?'onbdone':'onbnext'}">${last?'Let’s go':'Next'}</button>
+    </div></div></div>`;
+}
+
 function openSubOut(id){
   const p = state.lineup[findLineup(id)];
   if(!p) return;
@@ -621,13 +820,44 @@ function doSub(outId, inId){
   save(); closeModal(); render();
 }
 
-/* ---------- teams / style / account ---------- */
+/* ---------- teams / style / join / account ---------- */
 function openTeams(){
+  const owner = isOwner(state);
+  const leave = mode==='cloud' && !owner;
   modal(`<h3>Your teams</h3>
-    ${db.order.map(id=>{ const t=db.teams[id]; return `<button class="b ${id===db.current?'':'alt'} pick" data-act="pickteam" data-id="${id}"><span>${esc(t.emoji)} ${esc(t.name)}</span><span>${id===db.current?'✓':''}</span></button>`; }).join('')}
-    <div class="row" style="border:0;padding-top:10px"><input type="text" id="newTeamName" placeholder="New team name" style="flex:1;min-width:0"><button class="b" data-act="addteam">Add</button></div>
-    <div class="bar"><button class="b alt sm" data-act="styleteam">Team style</button><button class="b alt sm" data-act="renameteam">Rename</button><button class="b alt sm" data-act="delteamask">Delete</button></div>
+    ${db.order.map(id=>{ const t=db.teams[id]; return `<button class="b ${id===db.current?'':'alt'} pick" data-act="pickteam" data-id="${id}"><span>${esc(t.emoji)} ${esc(t.name)}${t.collaborative?' 👥':''}</span><span>${id===db.current?'✓':''}</span></button>`; }).join('')}
+    <div class="bar"><button class="b" data-act="newteam">+ New team</button>${mode==='cloud'?'<button class="b alt" data-act="joinopen">Join with code</button>':''}</div>
+    <div class="muted" style="margin:16px 0 0">This team</div>
+    <div class="bar" style="margin-top:6px"><button class="b alt sm" data-act="styleteam">Team style</button><button class="b alt sm" data-act="renameteam">Rename</button><button class="b alt sm" data-act="delteamask">${leave?'Leave team':'Delete'}</button></div>
     <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+}
+function openNewTeam(still){
+  const ok = mode==='cloud';
+  modal(`<h3>New team</h3>
+    <input type="text" id="ntName" value="${esc(ntName)}" placeholder="Team name" style="width:100%">
+    <div class="muted" style="margin:14px 0 6px">Who can edit it?</div>
+    <div class="seg"><button class="${ntMode==='solo'?'on':''}" data-act="ntmode" data-m="solo">🔒 Solo</button><button class="${ntMode==='collab'?'on':''}" data-act="ntmode" data-m="collab" ${ok?'':'disabled'}>👥 Collaborative</button></div>
+    <div class="muted" style="margin-top:8px">${ntMode==='collab'?'You will get a code to send to other coaches. Anyone with the code can join and edit this team.':ok?'Only you can see and edit this team.':'Sign in to create collaborative teams.'}</div>
+    <div class="bar"><button class="b" data-act="docreateteam">Create team</button><button class="b alt" data-act="closemodal">Cancel</button></div>`, still);
+}
+function openJoin(msg){
+  modal(`<h3>Join a team</h3><p class="muted">Ask the team owner for their code, then type it here.</p>
+    <input type="text" id="joinCode" placeholder="e.g. K7M2QX" autocapitalize="characters" autocomplete="off" style="width:100%;text-transform:uppercase;letter-spacing:.1em;font-size:20px;text-align:center">
+    <div class="muted" id="joinMsg" style="margin-top:8px;min-height:18px">${esc(msg||'')}</div>
+    <div class="bar"><button class="b" data-act="dojoin">Join team</button><button class="b alt" data-act="closemodal">Cancel</button></div>`, true);
+}
+function accessBlock(){
+  if(mode!=='cloud') return `<div class="muted" style="margin-top:16px">Sign in to make this team collaborative.</div>`;
+  const owner = isOwner(state);
+  let h = `<div class="muted" style="margin-top:16px">Team access</div>
+    <div class="seg" style="margin-top:8px"><button class="${!state.collaborative?'on':''}" data-act="access" data-m="solo" ${owner?'':'disabled'}>🔒 Solo</button><button class="${state.collaborative?'on':''}" data-act="access" data-m="collab" ${owner?'':'disabled'}>👥 Collaborative</button></div>`;
+  if(!owner) h += `<div class="muted" style="margin-top:8px">Only the team owner can change this.</div>`;
+  if(state.collaborative && state.code){
+    const n = state.members.length||1;
+    h += `<div class="codebox"><div class="muted">Team code</div><div class="code">${esc(state.code)}</div><div class="muted">${n} ${n===1?'person':'people'} on this team</div></div>
+      <div class="bar"><button class="b sm" data-act="codecopy">Copy code</button><button class="b sm" data-act="codeshare">Share</button>${owner?'<button class="b alt sm" data-act="codenew">New code</button>':''}</div>`;
+  }
+  return h;
 }
 function openStyle(still){
   modal(`<h3>Team style</h3>
@@ -635,21 +865,24 @@ function openStyle(still){
     <div class="sw">${COLORS.map(c=>`<button class="swb ${c===state.color?'on':''}" style="background:${c}" data-act="setcolor" data-c="${c}" aria-label="Colour"></button>`).join('')}</div>
     <div class="muted" style="margin-top:14px">Badge</div>
     <div class="em">${EMOJIS.map(e=>`<button class="emb ${e===state.emoji?'on':''}" data-act="setemoji" data-e="${e}">${e}</button>`).join('')}</div>
+    ${accessBlock()}
     <div class="bar"><button class="b" data-act="closemodal">Done</button></div>`, still);
 }
 function openAccount(still){
   const cur = curTheme();
   const themeBlock = `<div class="muted" style="margin-bottom:6px">Appearance</div>
-    <div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(x=>`<button class="${cur===x[0]?'on':''}" data-act="theme" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+    <div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(x=>`<button class="${cur===x[0]?'on':''}" data-act="theme" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="bar"><button class="b alt sm" data-act="onbopen">How it works</button></div>`;
+  const foot = `<div class="muted" style="margin-top:14px">Built by Wilbur Congalton</div>`;
   if(mode==='cloud' && user){
     modal(`<h3>Account</h3><p>Signed in as <b>${esc(user.email||user.displayName||'your account')}</b>.</p>
-      <p class="muted">Your teams are saved to your account. If you use another device, sign in there and your teams will load. Changes made on another device show up the next time you open the app.</p>
-      ${themeBlock}
+      <p class="muted">Your teams are saved to your account. Sign in on another device and your teams will load there too.</p>
+      ${themeBlock}${foot}
       <div class="bar"><button class="b red" data-act="signout">Sign out</button><button class="b alt" data-act="closemodal">Close</button></div>`, still);
   } else {
     modal(`<h3>This device only</h3>
       <p class="muted">Your teams are saved on this phone only.${CLOUD_ON?' Sign in to save them to an account and use them on any device.':' Account sign-in has not been set up yet.'}</p>
-      ${themeBlock}
+      ${themeBlock}${foot}
       <div class="bar">${CLOUD_ON?'<button class="b" data-act="gosignin">Sign in / create account</button>':''}<button class="b alt" data-act="closemodal">Close</button></div>`, still);
   }
 }
@@ -892,7 +1125,7 @@ async function runOCR(file){
 document.addEventListener('click', async e=>{
   const t = e.target.closest('[data-tab],[data-act]');
   if(!t) return;
-  if(t.dataset.tab){ tab = t.dataset.tab; swapFrom = null; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.tab){ tab = t.dataset.tab; homeOpen = false; swapFrom = null; render(); window.scrollTo(0,0); return; }
   const act = t.dataset.act, id = t.dataset.id;
 
   if(act==='closemodal'){
@@ -912,21 +1145,64 @@ document.addEventListener('click', async e=>{
     closeModal();
     await flush();
     try{ localStorage.removeItem('softballGuest'); }catch(err){}
+    if(unsub){ unsub(); unsub = null; }
     try{ await FB.a.signOut(FB.auth); }catch(err){ toast('Could not sign out'); }
   }
   else if(act==='account'){ openAccount(); }
+  else if(act==='home'){ homeOpen = !homeOpen; render(); window.scrollTo(0,0); }
   else if(act==='theme'){ setTheme(t.dataset.m); openAccount(true); }
+  else if(act==='onbopen'){ openOnboarding(); }
+  else if(act==='onbnext'){ onbStep = Math.min(onbStep+1, ONB.length-1); renderOnboarding(); }
+  else if(act==='onbback'){ onbStep = Math.max(onbStep-1, 0); renderOnboarding(); }
+  else if(act==='onbdone'){ closeModal(); }
   else if(act==='teams'){ openTeams(); }
   else if(act==='styleteam'){ openStyle(); }
   else if(act==='setcolor'){ state.color = t.dataset.c; save(); render(); openStyle(true); }
   else if(act==='setemoji'){ state.emoji = t.dataset.e; save(); render(); openStyle(true); }
-  else if(act==='pickteam'){ useTeam(id); closeModal(); tab = 'lineup'; render(); }
-  else if(act==='addteam'){
-    const n = val('newTeamName');
-    if(!n) return;
+  else if(act==='access'){
+    if(mode!=='cloud' || !isOwner(state)) return;
+    if(t.dataset.m==='collab' && !state.collaborative){
+      toast('Setting up…');
+      try{ await setCollab(true); render(); openStyle(true); }catch(err){ toast('Could not switch: '+(err.code||err.message)); }
+    } else if(t.dataset.m==='solo' && state.collaborative){
+      confirmModal('Switch to solo?', 'Everyone else will lose access to '+state.name+' and the team code will stop working. Your lineup stays with you.', 'dosolo', 'Yes, make it solo');
+    }
+  }
+  else if(act==='dosolo'){
+    try{ await setCollab(false); render(); openStyle(true); toast('Team is now solo'); }catch(err){ toast('Could not switch: '+(err.code||err.message)); }
+  }
+  else if(act==='codecopy'){ if(state.code) copyText(state.code, 'Code copied'); }
+  else if(act==='codeshare'){
+    if(!state.code) return;
+    const txt = 'Join my team "'+state.name+'" in Lineup Manager. Open '+location.origin+location.pathname+', sign in, tap the house button, then Join with code and enter: '+state.code;
+    if(navigator.share){ try{ await navigator.share({title:'Join '+state.name, text:txt}); }catch(err){} }
+    else copyText(txt, 'Invite copied');
+  }
+  else if(act==='codenew'){
+    try{ await newCode(); openStyle(true); toast('New code created'); }catch(err){ toast('Could not make a new code: '+(err.code||err.message)); }
+  }
+  else if(act==='pickteam'){ useTeam(id); homeOpen = false; closeModal(); tab = 'lineup'; render(); window.scrollTo(0,0); }
+  else if(act==='newteam'){ ntName = ''; ntMode = 'solo'; openNewTeam(); }
+  else if(act==='ntmode'){ ntName = val('ntName'); ntMode = t.dataset.m; openNewTeam(true); }
+  else if(act==='docreateteam'){
+    const n = val('ntName');
+    if(!n){ toast('Give the team a name'); return; }
     const nt = newTeam(n);
     db.teams[nt.id] = nt; db.order.push(nt.id);
-    useTeam(nt.id); save(nt); closeModal(); tab = 'lineup'; render();
+    useTeam(nt.id); save(nt, true);
+    homeOpen = false; tab = 'lineup';
+    if(ntMode==='collab' && mode==='cloud'){
+      closeModal(); render(); toast('Setting up your team…');
+      try{ await setCollab(true); render(); openStyle(); }catch(err){ toast('Team created, but sharing failed: '+(err.code||err.message)); }
+    } else { closeModal(); render(); }
+  }
+  else if(act==='joinopen'){ openJoin(); }
+  else if(act==='dojoin'){
+    const m = $('joinMsg'); if(m) m.textContent = 'Joining…';
+    try{
+      const r = await joinTeam(val('joinCode'));
+      closeModal(); render(); toast(r==='already'?'You are already on that team':'Joined the team');
+    }catch(err){ const mm = $('joinMsg'); if(mm) mm.textContent = err.message; }
   }
   else if(act==='renameteam'){
     modal(`<h3>Rename team</h3><input type="text" id="renameInput" value="${esc(state.name)}" style="width:100%">
@@ -938,23 +1214,24 @@ document.addEventListener('click', async e=>{
     state.name = n; save(); closeModal(); render();
   }
   else if(act==='delteamask'){
+    const leave = mode==='cloud' && !isOwner(state);
     if(db.order.length<2){
-      modal(`<h3>Can't delete</h3><p>You need at least one team. Add another team first.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+      modal(`<h3>Can't ${leave?'leave':'delete'}</h3><p>You need at least one team. Add another team first.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+    } else if(leave){
+      confirmModal('Leave '+state.name+'?', 'You will lose access to this team unless someone sends you the code again.', 'dodelteam', 'Yes, leave team');
     } else {
-      confirmModal('Delete '+state.name+'?', 'This deletes the team, its lineup, bench and all its saved lists. It can\'t be undone.', 'dodelteam', 'Yes, delete team');
+      confirmModal('Delete '+state.name+'?', 'This deletes the team, its lineup, bench and all its saved lists'+(state.collaborative?' for everyone on the team':'')+'. It can\'t be undone.', 'dodelteam', 'Yes, delete team');
     }
   }
   else if(act==='dodelteam'){
     const dead = state;
+    if(mode==='cloud' && FB && user){
+      try{ await removeTeam(dead); }catch(err){ toast('Could not remove the team: '+(err.code||err.message)); closeModal(); return; }
+    }
     db.order = db.order.filter(x=>x!==dead.id);
     delete db.teams[dead.id];
     delete dirty[dead.id];
-    if(mode==='cloud' && FB && user){
-      try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'users',user.uid,'teams',dead.id)); }catch(err){ toast('Could not delete from your account'); }
-      if(dead.shareId){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'shares',dead.shareId)); }catch(err){} }
-    } else {
-      try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(err){}
-    }
+    if(mode!=='cloud'){ try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(err){} }
     useTeam(db.order[0]); closeModal(); render();
   }
   else if(act==='reset'){
@@ -1014,6 +1291,7 @@ document.addEventListener('click', async e=>{
   else if(act==='linkmake'){
     if(mode!=='cloud') return;
     try{
+      await flush();
       state.shareId = FB.fs.doc(FB.fs.collection(FB.fdb,'shares')).id;
       await publishShareFor(state);
       save();
@@ -1035,7 +1313,7 @@ document.addEventListener('click', async e=>{
   }
   else if(act==='savelist'){
     const n = val('listName') || ('Lineup '+fmtDate(Date.now()));
-    state.lists.unshift({id:uid(), name:n, lineup:JSON.parse(JSON.stringify(state.lineup)), bench:JSON.parse(JSON.stringify(state.bench)), saved:Date.now()});
+    state.lists.unshift({id:uid(), name:n, lineup:clone(state.lineup), bench:clone(state.bench), saved:Date.now()});
     save(); render(); toast('List saved');
   }
   else if(act==='loadlist'){
@@ -1044,8 +1322,8 @@ document.addEventListener('click', async e=>{
   }
   else if(act==='doloadlist'){
     const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
-    state.lineup = JSON.parse(JSON.stringify(l.lineup));
-    state.bench = JSON.parse(JSON.stringify(l.bench));
+    state.lineup = clone(l.lineup);
+    state.bench = clone(l.bench);
     swapFrom = null; save(); closeModal(); tab = 'lineup'; render();
   }
   else if(act==='sendlist'){
