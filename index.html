@@ -2,69 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Softball Lineup Manager</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--text:#1d2a1f;--muted:#66756a;--green:#2e7d32;--green2:#1b5e20;--line:#dfe5dd;--red:#c62828;--amber:#f9a825;--field:#7cb342}
-@media (prefers-color-scheme:dark){:root{--bg:#121812;--card:#1b241c;--text:#e8efe8;--muted:#93a597;--line:#2c382d;--field:#2f5d33}}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px;touch-action:manipulation}
-header{background:var(--green2);color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:5;height:54px}
-header .team{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:9px 10px;font-size:15px;font-weight:700}
-.hb{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important}
-.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:4}
-.tabs button{flex:1;padding:12px 2px;border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;border-bottom:3px solid transparent}
-.tabs button.on{color:var(--green);border-color:var(--green)}
-body.bare header,body.bare .tabs{display:none}
-main{max-width:640px;margin:0 auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 8px}
-.row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+:root{--brand:#2e7d32;--bg:#f2f5f1;--card:#fff;--text:#1b261d;--muted:#68786b;--line:#e1e8df;--red:#c62828;--amber:#f9a825;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1410;--card:#19221b;--text:#e9f0ea;--muted:#98aa9c;--line:#2a362c;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#0e1410;--card:#19221b;--text:#e9f0ea;--muted:#98aa9c;--line:#2a362c;--shadow:0 1px 2px rgba(0,0,0,.4)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);touch-action:manipulation}
+header{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 62%,#000));color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;min-height:62px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header .team{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:7px 12px 7px 8px;font-size:17px;font-weight:800;text-align:left}
+header .team .emo{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+header .team .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:42px;height:42px;border-radius:13px;border:0;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ib span,.tabs span{display:flex}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:6px 0;border-radius:12px}
+nav.tabs button.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+body.bare header,body.bare nav.tabs{display:none}
+main{max-width:620px;margin:0 auto;padding:14px 12px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{font-size:17px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.num{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.pitem{padding:10px 0;border-bottom:1px solid var(--line)}
+.pitem:last-child{border-bottom:0}
+.prow{display:flex;align-items:center;gap:8px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 38px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none}
 .name{flex:1;min-width:0}
-.name input{width:100%;border:0;background:none;color:var(--text);font-size:16px;font-weight:600;padding:4px 0}
-select,input[type=text],input[type=password],textarea{font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
-select{max-width:84px}
-.b{border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;background:var(--green);color:#fff;text-decoration:none;display:inline-block;cursor:pointer}
+.name input{width:100%;border:0;background:none;color:var(--text);font-size:17px;font-weight:700;padding:4px 0}
+select,input[type=text],input[type=password],textarea{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+select option{color:#111;background:#fff}
+select.pos{width:66px;padding:9px 4px;border:0;border-radius:999px;color:#fff;font-weight:800;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+.b{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;cursor:pointer}
 .b.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
 .b.red{background:var(--red);color:#fff}
-.b.sm{padding:6px 8px;font-size:13px}
-.icon{padding:6px 9px}
+.b.sm{padding:7px 10px;font-size:13px;border-radius:10px}
+.icon{padding:7px 10px}
+.b:disabled{opacity:.35}
 .muted{color:var(--muted);font-size:13px}
-.warn{background:#fff8e1;color:#6d4c00;border:1px solid var(--amber);border-radius:8px;padding:8px;font-size:13px;margin-bottom:10px}
-.info{background:#e3f2fd;color:#0d3c61;border:1px solid #90caf9;border-radius:8px;padding:8px;font-size:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.empty{color:var(--muted);text-align:center;padding:16px 0;font-size:14px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.warn{background:#fff8e1;color:#6d4c00;border:1px solid var(--amber);border-radius:14px;padding:10px;font-size:13px;margin-bottom:12px}
+.info{background:#e3f2fd;color:#0d3c61;border:1px solid #90caf9;border-radius:14px;padding:10px;font-size:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+.hero{text-align:center;padding:26px 16px}
+.hero .big{font-size:54px;line-height:1}
+.hero h2{font-size:21px;margin:10px 0 6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bar.center{justify-content:center}
 textarea{width:100%;min-height:130px;font-family:inherit}
-pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;margin:0;max-height:220px;overflow:auto}
-svg{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;margin:0;max-height:220px;overflow:auto}
+svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none;border-radius:14px}
 .pl{cursor:pointer}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.modal .box{background:var(--card);border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
-.modal h3{margin:0 0 8px}
-.pick{display:flex;width:100%;justify-content:space-between;text-align:left;margin-bottom:6px}
+.pop{animation:pop .5s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(.5);opacity:.3}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .25s ease-out}
+.still,.still .sheet{animation:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h3{margin:0 0 8px;font-size:19px;font-weight:800}
+.pick{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin-bottom:8px;padding:13px 14px}
 .hidden{display:none}
-.linkbox{word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;margin-top:6px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;z-index:30;max-width:90%;display:none}
+.linkbox{word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;margin-top:6px}
+.sw,.em{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.swb{width:42px;height:42px;border-radius:50%;border:3px solid transparent;outline:0}
+.swb.on{border-color:var(--text)}
+.emb{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:24px}
+.emb.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 15%,var(--card))}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px;border-radius:9px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--brand);color:#fff}
+.banner{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 62%,#000));color:#fff;border-radius:20px;padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.banner .emo{width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.banner .bt{font-size:22px;font-weight:800;line-height:1.15}
+.banner .bs{opacity:.85;font-size:13px;margin-top:3px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;display:none}
 </style>
 </head>
 <body>
 <header>
-  <button class="team" id="teamBtn" data-act="teams">Team</button>
-  <button class="b sm hb" data-act="send">Send</button>
-  <button class="b red sm" data-act="reset">Reset</button>
-  <button class="b sm hb" data-act="account" aria-label="Account">👤</button>
+  <button class="team" id="teamBtn" data-act="teams"></button>
+  <button class="ib" data-act="send" aria-label="Send team list"><span data-ic="send"></span></button>
+  <button class="ib" data-act="reset" aria-label="Reset lineup"><span data-ic="trash"></span></button>
+  <button class="ib" data-act="account" aria-label="Account"><span data-ic="user"></span></button>
 </header>
-<div class="tabs" id="tabs">
-  <button data-tab="lineup" class="on">Lineup</button>
-  <button data-tab="field">Field</button>
-  <button data-tab="bench">Bench</button>
-  <button data-tab="add">Add</button>
-  <button data-tab="lists">Lists</button>
-</div>
 <main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
 <div id="modalRoot"></div>
 <div id="toast"></div>
 
@@ -85,9 +111,24 @@ const FB_VER = '10.12.2';
 
 const POS = ['P','C','1B','2B','3B','SS','LF','CF','RF','DP','FLEX'];
 const FIELD_XY = {
-  P:[200,245],C:[200,335],'1B':[300,235],'2B':[250,165],SS:[150,165],'3B':[100,235],
-  LF:[75,95],CF:[200,60],RF:[325,95]
+  P:[200,262],C:[200,392],'1B':[308,262],'2B':[245,190],SS:[155,190],'3B':[92,262],
+  LF:[85,150],CF:[200,105],RF:[315,150]
 };
+const DEF_COLOR = '#2e7d32', DEF_EMOJI = '🥎';
+const COLORS = ['#2e7d32','#1565c0','#c62828','#1a237e','#6a1b9a','#ef6c00','#00838f','#263238'];
+const EMOJIS = ['🥎','⚾','🦁','🐻','🦅','🔥','⭐','🏆','⚡','🐯','🦈','🐍'];
+const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['add','Add'],['lists','Lists']];
+const ICONS = {
+  lineup:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/>',
+  field:'<path d="M12 3l9 9-9 9-9-9z"/>',
+  bench:'<path d="M5 11h14M6 11V6h12v5M6 11v8M18 11v8M4 15h16"/>',
+  add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  lists:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  send:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+};
+function ic(n,s){ s=s||22; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`; }
 
 let FB = null;
 let mode = 'local';
@@ -108,7 +149,16 @@ let sendPayload = null;
 let toastTimer = null;
 let saveTimer = null;
 let dirty = {};
-let pendingList = null;
+let animIds = new Set();
+
+/* ---------- theme ---------- */
+function curTheme(){ try{ return localStorage.getItem('softballTheme')||'auto'; }catch(e){ return 'auto'; } }
+function setTheme(m){
+  try{ localStorage.setItem('softballTheme', m); }catch(e){}
+  if(m==='auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', m);
+}
+setTheme(curTheme());
 
 /* ---------- helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -117,6 +167,13 @@ function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function posOptions(sel){
   return '<option value="">—</option>'+POS.map(p=>`<option ${p===sel?'selected':''}>${p}</option>`).join('');
+}
+function posColor(p){
+  if(p==='P'||p==='C') return '#e65100';
+  if(p==='1B'||p==='2B'||p==='3B'||p==='SS') return '#1565c0';
+  if(p==='LF'||p==='CF'||p==='RF') return '#2e7d32';
+  if(p==='DP'||p==='FLEX') return '#7b1fa2';
+  return '#78909c';
 }
 function findLineup(id){ return state.lineup.findIndex(p=>p.id===id); }
 function findBench(id){ return state.bench.findIndex(p=>p.id===id); }
@@ -128,11 +185,12 @@ function fmtDate(ms){ try{ return new Date(ms).toLocaleDateString(undefined,{day
 
 /* ---------- data layer ---------- */
 function newTeam(name, lineup, bench){
-  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, created:Date.now(), updated:Date.now()};
+  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, color:DEF_COLOR, emoji:DEF_EMOJI, created:Date.now(), updated:Date.now()};
 }
 function normTeam(t){
   t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[];
   t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
+  t.color = t.color||DEF_COLOR; t.emoji = t.emoji||DEF_EMOJI;
   return t;
 }
 function loadLocalDb(){
@@ -164,7 +222,7 @@ function save(t){
 }
 async function publishShareFor(t){
   const data = {
-    owner:user.uid, teamName:t.name,
+    owner:user.uid, teamName:t.name, color:t.color||DEF_COLOR, emoji:t.emoji||DEF_EMOJI,
     lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||''})),
     bench:t.bench.map(p=>({name:p.name})),
     updated:Date.now()
@@ -255,7 +313,12 @@ async function authAction(kind){
 }
 
 /* ---------- boot ---------- */
+function buildChrome(){
+  document.querySelectorAll('[data-ic]').forEach(e=>{ e.innerHTML = ic(e.dataset.ic); });
+  $('tabs').innerHTML = TABS.map(t=>`<button data-tab="${t[0]}"><span>${ic(t[0],23)}</span>${t[1]}</button>`).join('');
+}
 async function boot(){
+  buildChrome();
   const shareId = new URLSearchParams(location.search).get('share');
   view = 'loading'; render();
   if(CLOUD_ON){ try{ await initFirebase(); }catch(e){ FB = null; } }
@@ -316,34 +379,42 @@ function currentPayload(){ return {current:true, name:state.name, lineup:state.l
 
 /* ---------- field svg ---------- */
 function fieldSvg(lineup, interactive){
-  let svg = `<svg viewBox="0 0 400 390" role="img" aria-label="Field diagram">
-    <rect width="400" height="390" rx="12" fill="var(--field)"/>
-    <path d="M200 350 L20 130 A250 250 0 0 1 380 130 Z" fill="#8bc34a" opacity=".45"/>
-    <path d="M200 335 L300 235 L200 135 L100 235 Z" fill="#c68a4d" stroke="#fff" stroke-width="3"/>
-    <path d="M200 335 L20 120 M200 335 L380 120" stroke="#fff" stroke-width="2" opacity=".8"/>
-    <circle cx="200" cy="245" r="9" fill="#a8703a" stroke="#fff" stroke-width="2"/>
-    <rect x="293" y="228" width="14" height="14" fill="#fff" transform="rotate(45 300 235)"/>
-    <rect x="193" y="128" width="14" height="14" fill="#fff" transform="rotate(45 200 135)"/>
-    <rect x="93" y="228" width="14" height="14" fill="#fff" transform="rotate(45 100 235)"/>
-    <polygon points="200,350 190,340 190,332 210,332 210,340" fill="#fff"/>`;
+  let svg = `<svg class="fld" viewBox="0 0 400 450" role="img" aria-label="Field diagram">
+    <defs><pattern id="gs" width="400" height="36" patternUnits="userSpaceOnUse"><rect width="400" height="18" fill="#7cb342"/><rect y="18" width="400" height="18" fill="#6fa83a"/></pattern></defs>
+    <rect width="400" height="450" fill="#46702a"/>
+    <path d="M200 360 L0 159 A285 285 0 0 1 400 159 Z" fill="url(#gs)"/>
+    <path d="M9 160 A270 270 0 0 1 391 160" fill="none" stroke="#b9895a" stroke-width="12" opacity=".85"/>
+    <path d="M0 159 A285 285 0 0 1 400 159" fill="none" stroke="#1f3d22" stroke-width="6"/>
+    <circle cx="200" cy="255" r="125" fill="#c68a4d"/>
+    <polygon points="200,326 268,258 200,190 132,258" fill="url(#gs)"/>
+    <path d="M200 360 L0 159 M200 360 L400 159" stroke="#fff" stroke-width="2.5" opacity=".9"/>
+    <polygon points="200,360 300,260 200,160 100,260" fill="none" stroke="#fff" stroke-width="1.5" opacity=".45"/>
+    <circle cx="200" cy="260" r="14" fill="#b57a40"/><rect x="194" y="259" width="12" height="3" fill="#fff"/>
+    <rect x="293" y="253" width="14" height="14" fill="#fff" transform="rotate(45 300 260)"/>
+    <rect x="193" y="153" width="14" height="14" fill="#fff" transform="rotate(45 200 160)"/>
+    <rect x="93" y="253" width="14" height="14" fill="#fff" transform="rotate(45 100 260)"/>
+    <polygon points="200,368 191,360 191,353 209,353 209,360" fill="#fff"/>`;
   Object.keys(FIELD_XY).forEach(pos=>{
     const xy = FIELD_XY[pos], x = xy[0], y = xy[1];
     const here = lineup.filter(p=>p.pos===pos);
     if(!here.length){
-      svg += `<g class="${interactive?'pl':''}" ${interactive?`data-act="emptyspot" data-pos="${pos}"`:''}><circle cx="${x}" cy="${y}" r="19" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-dasharray="4 3"/>
-        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${pos}</text></g>`;
+      svg += `<g class="${interactive?'pl':''}" ${interactive?`data-act="emptyspot" data-pos="${pos}"`:''}><circle cx="${x}" cy="${y}" r="20" fill="rgba(0,0,0,.3)" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${pos}</text></g>`;
     } else {
       const p = here[0];
       const n = lineup.indexOf(p)+1;
       const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
       const picked = interactive && swapFrom===p.id;
-      const stroke = picked ? '#f9a825' : (here.length>1 ? '#c62828' : '#1b5e20');
-      svg += `<g class="${interactive?'pl':''}" ${interactive?`data-act="fieldtap" data-id="${p.id}"`:''}>
-        <circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${stroke}" stroke-width="${picked?5:3}"/>
-        <text x="${x}" y="${y-2}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b5e20">${pos}</text>
-        <text x="${x}" y="${y+10}" text-anchor="middle" font-size="9" fill="#444">#${n}</text>
-        <rect x="${x-38}" y="${y+22}" width="76" height="16" rx="8" fill="rgba(0,0,0,.65)"/>
-        <text x="${x}" y="${y+34}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">${esc(nm)}</text></g>`;
+      const stroke = picked ? '#f9a825' : (here.length>1 ? '#ff5252' : '#fff');
+      const pop = animIds.has(p.id) ? ' pop' : '';
+      svg += `<g class="${interactive?'pl':''}${pop}" ${interactive?`data-act="fieldtap" data-id="${p.id}"`:''}>
+        <circle cx="${x}" cy="${y+1}" r="21" fill="rgba(0,0,0,.25)"/>
+        <circle cx="${x}" cy="${y}" r="20" style="fill:var(--brand)" stroke="${stroke}" stroke-width="${picked?5:3}"/>
+        <text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${n}</text>
+        <circle cx="${x+16}" cy="${y-16}" r="10" fill="${posColor(pos)}" stroke="#fff" stroke-width="2"/>
+        <text x="${x+16}" y="${y-12.8}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${pos}</text>
+        <rect x="${x-40}" y="${y+24}" width="80" height="17" rx="8.5" fill="rgba(0,0,0,.72)"/>
+        <text x="${x}" y="${y+36.5}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(nm)}</text></g>`;
     }
   });
   return svg+'</svg>';
@@ -351,24 +422,29 @@ function fieldSvg(lineup, interactive){
 
 /* ---------- render ---------- */
 function render(){
+  const root = document.documentElement;
+  if(view==='app' && state) root.style.setProperty('--brand', state.color||DEF_COLOR);
+  else if(view==='share' && shareData && !shareData.error) root.style.setProperty('--brand', shareData.color||DEF_COLOR);
+  else root.style.removeProperty('--brand');
   document.body.classList.toggle('bare', view!=='app');
   const m = $('main');
   if(view==='loading'){ m.innerHTML = '<div class="empty">Loading…</div>'; return; }
   if(view==='auth'){ m.innerHTML = renderAuth(); return; }
   if(view==='share'){ m.innerHTML = renderShare(); return; }
-  $('teamBtn').textContent = state.name+' ▾';
+  $('teamBtn').innerHTML = `<span class="emo">${esc(state.emoji)}</span><span class="tn">${esc(state.name)}</span><span>▾</span>`;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   if(tab==='lineup') m.innerHTML = renderLineup();
   else if(tab==='field') m.innerHTML = renderField();
   else if(tab==='bench') m.innerHTML = renderBench();
   else if(tab==='add') m.innerHTML = renderAdd();
   else m.innerHTML = renderLists();
+  animIds = new Set();
 }
 
 function renderAuth(){
-  return `<div class="card" style="margin-top:20px">
-    <h2 style="font-size:20px">🥎 Lineup Manager</h2>
-    <p class="muted">Sign in to keep your teams and lineups on any device.</p>
+  return `<div class="card hero" style="margin-top:24px;text-align:left">
+    <div style="text-align:center"><div class="big" style="font-size:48px">🥎</div><h2 style="font-size:22px;margin:8px 0 4px">Lineup Manager</h2>
+    <p class="muted" style="margin:0 0 14px">Sign in to keep your teams and lineups on any device.</p></div>
     <input type="text" id="authEmail" placeholder="Email" autocomplete="email" inputmode="email" style="width:100%;margin-bottom:8px">
     <input type="password" id="authPw" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:100%;margin-bottom:8px">
     <div class="bar"><button class="b" data-act="auth-signin">Sign in</button><button class="b alt" data-act="auth-signup">Create account</button></div>
@@ -381,37 +457,43 @@ function renderAuth(){
 function renderShare(){
   const d = shareData;
   if(!d || d.error){
-    return `<div class="card" style="margin-top:20px"><h2>Lineup</h2><p>${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
+    return `<div class="card hero" style="margin-top:24px"><div class="big">🥎</div><h2>Lineup</h2><p class="muted">${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
   }
   const L = d.lineup||[], B = d.bench||[];
-  let h = `<div class="card"><h2 style="font-size:20px">${esc(d.teamName||'Team')}</h2><div class="muted">Updated ${esc(new Date(d.updated||Date.now()).toLocaleString())}</div></div>`;
+  let h = `<div class="banner"><div class="emo">${esc(d.emoji||DEF_EMOJI)}</div><div><div class="bt">${esc(d.teamName||'Team')}</div><div class="bs">Lineup · updated ${esc(new Date(d.updated||Date.now()).toLocaleString())}</div></div></div>`;
   h += `<div class="card"><h2>Field</h2>${fieldSvg(L,false)}</div>`;
-  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${esc(p.name)}</b></div><span class="muted">${esc(p.pos||'')}</span></div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
+  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${esc(p.name)}</b></div>${p.pos?`<span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${esc(p.pos)}</span>`:''}</div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
   if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${esc(p.name)}</b></div></div>`).join('')}</div>`;
   h += `<div style="text-align:center"><a class="b alt" href="${esc(location.pathname)}">Open Lineup Manager</a></div>`;
   return h;
 }
 
 function renderLineup(){
+  if(!state.lineup.length && !state.bench.length){
+    return `<div class="card hero"><div class="big">${esc(state.emoji)}</div><h2>Build your lineup</h2>
+      <p class="muted">Scan a photo of your coach's message, or add your players by hand.</p>
+      <div class="bar center"><button class="b" data-act="emptyscan">📷 Scan a photo</button><button class="b alt" data-act="emptyadd">Add players</button></div></div>`;
+  }
   const w = warnings();
   let h = '';
   if(w.length) h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
   h += `<div class="card"><h2>Batting order (${state.lineup.length})</h2>`;
-  if(!state.lineup.length) h += `<div class="empty">No players yet. Use the Add tab to type or scan your list.</div>`;
+  if(!state.lineup.length) h += `<div class="empty">No one in the batting order yet.</div>`;
   state.lineup.forEach((p,i)=>{
-    h += `<div class="row">
-      <div class="num">${i+1}</div>
-      <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div>
-      <select data-setpos="${p.id}" aria-label="Position">${posOptions(p.pos)}</select>
-      <button class="b alt icon" data-act="up" data-id="${p.id}" ${i===0?'disabled':''}>▲</button>
-      <button class="b alt icon" data-act="down" data-id="${p.id}" ${i===state.lineup.length-1?'disabled':''}>▼</button>
-    </div>
-    <div class="row" style="padding-top:0">
-      <span style="width:26px"></span>
-      <button class="b sm" data-act="subout" data-id="${p.id}">Sub out</button>
-      <button class="b alt sm" data-act="swapstart" data-id="${p.id}">Swap pos</button>
-      <button class="b alt sm" data-act="tobench" data-id="${p.id}">To bench</button>
-      <button class="b alt sm" data-act="remove" data-id="${p.id}">Remove</button>
+    h += `<div class="pitem">
+      <div class="prow">
+        <div class="num">${i+1}</div>
+        <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div>
+        <select class="pos" style="background:${posColor(p.pos)}" data-setpos="${p.id}" aria-label="Position">${posOptions(p.pos)}</select>
+        <button class="b alt icon" data-act="up" data-id="${p.id}" ${i===0?'disabled':''}>▲</button>
+        <button class="b alt icon" data-act="down" data-id="${p.id}" ${i===state.lineup.length-1?'disabled':''}>▼</button>
+      </div>
+      <div class="acts">
+        <button class="b sm" data-act="subout" data-id="${p.id}">Sub out</button>
+        <button class="b alt sm" data-act="swapstart" data-id="${p.id}">Swap pos</button>
+        <button class="b alt sm" data-act="tobench" data-id="${p.id}">To bench</button>
+        <button class="b alt sm" data-act="remove" data-id="${p.id}">Remove</button>
+      </div>
     </div>`;
   });
   h += `</div>`;
@@ -430,16 +512,16 @@ function renderField(){
   } else if(w.length){
     h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
   }
-  h += `<div class="card"><h2>Field</h2>${fieldSvg(state.lineup,true)}<div class="muted" style="margin-top:6px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
+  h += `<div class="card"><h2>Field</h2>${fieldSvg(state.lineup,true)}<div class="muted" style="margin-top:8px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
   if(extras.length){
-    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b> <span class="muted">${p.pos}</span></div></div>`).join('')}</div>`;
+    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b></div><span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${p.pos}</span></div>`).join('')}</div>`;
   }
   return h;
 }
 
 function renderBench(){
   let h = `<div class="card"><h2>Bench (${state.bench.length})</h2>`;
-  if(!state.bench.length) h += `<div class="empty">No one on the bench.</div>`;
+  if(!state.bench.length) h += `<div class="empty">No one on the bench. Use "To bench" on the Lineup tab, or add a player to the bench on the Add tab.</div>`;
   state.bench.forEach(p=>{
     h += `<div class="row">
       <div class="name"><input value="${esc(p.name)}" data-renamebench="${p.id}" aria-label="Player name"></div>
@@ -483,19 +565,19 @@ function renderLists(){
   h += `<div class="card"><h2>Saved lists (${state.lists.length})</h2>`;
   if(!state.lists.length) h += `<div class="empty">No saved lists yet.</div>`;
   state.lists.forEach(l=>{
-    h += `<div class="row" style="flex-wrap:wrap">
-      <div class="name"><b>${esc(l.name)}</b><div class="muted">${l.lineup.length} batting, ${l.bench.length} bench · ${esc(fmtDate(l.saved))}</div></div>
+    h += `<div class="pitem"><div class="name"><b>${esc(l.name)}</b><div class="muted">${l.lineup.length} batting, ${l.bench.length} bench · ${esc(fmtDate(l.saved))}</div></div>
+      <div class="acts" style="margin-left:0">
       <button class="b sm" data-act="loadlist" data-lid="${l.id}">Load</button>
       <button class="b alt sm" data-act="sendlist" data-lid="${l.id}">Send</button>
-      <button class="b alt sm" data-act="dellist" data-lid="${l.id}">Delete</button>
+      <button class="b alt sm" data-act="dellist" data-lid="${l.id}">Delete</button></div>
     </div>`;
   });
   return h+`</div>`;
 }
 
-/* ---------- modal ---------- */
-function modal(html){
-  $('modalRoot').innerHTML = `<div class="modal" data-act="closemodal"><div class="box">${html}</div></div>`;
+/* ---------- sheets ---------- */
+function modal(html, still){
+  $('modalRoot').innerHTML = `<div class="sheet-bg ${still?'still':''}" data-act="closemodal"><div class="sheet"><div class="grab"></div>${html}</div></div>`;
 }
 function closeModal(){ $('modalRoot').innerHTML=''; }
 function confirmModal(title, text, yesAct, yesLabel, extraAttrs){
@@ -535,26 +617,40 @@ function doSub(outId, inId){
   const out = state.lineup[i], inn = state.bench[j];
   state.lineup[i] = {id:inn.id, name:inn.name, pos:out.pos};
   state.bench[j] = {id:out.id, name:out.name};
+  animIds = new Set([inn.id]);
   save(); closeModal(); render();
 }
 
-/* ---------- teams ---------- */
+/* ---------- teams / style / account ---------- */
 function openTeams(){
   modal(`<h3>Your teams</h3>
-    ${db.order.map(id=>{ const t=db.teams[id]; return `<button class="b ${id===db.current?'':'alt'} pick" data-act="pickteam" data-id="${id}"><span>${esc(t.name)}</span><span>${id===db.current?'✓':''}</span></button>`; }).join('')}
+    ${db.order.map(id=>{ const t=db.teams[id]; return `<button class="b ${id===db.current?'':'alt'} pick" data-act="pickteam" data-id="${id}"><span>${esc(t.emoji)} ${esc(t.name)}</span><span>${id===db.current?'✓':''}</span></button>`; }).join('')}
     <div class="row" style="border:0;padding-top:10px"><input type="text" id="newTeamName" placeholder="New team name" style="flex:1;min-width:0"><button class="b" data-act="addteam">Add</button></div>
-    <div class="bar"><button class="b alt sm" data-act="renameteam">Rename this team</button><button class="b alt sm" data-act="delteamask">Delete this team</button></div>
+    <div class="bar"><button class="b alt sm" data-act="styleteam">Team style</button><button class="b alt sm" data-act="renameteam">Rename</button><button class="b alt sm" data-act="delteamask">Delete</button></div>
     <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
 }
-function openAccount(){
+function openStyle(still){
+  modal(`<h3>Team style</h3>
+    <div class="muted">Colour</div>
+    <div class="sw">${COLORS.map(c=>`<button class="swb ${c===state.color?'on':''}" style="background:${c}" data-act="setcolor" data-c="${c}" aria-label="Colour"></button>`).join('')}</div>
+    <div class="muted" style="margin-top:14px">Badge</div>
+    <div class="em">${EMOJIS.map(e=>`<button class="emb ${e===state.emoji?'on':''}" data-act="setemoji" data-e="${e}">${e}</button>`).join('')}</div>
+    <div class="bar"><button class="b" data-act="closemodal">Done</button></div>`, still);
+}
+function openAccount(still){
+  const cur = curTheme();
+  const themeBlock = `<div class="muted" style="margin-bottom:6px">Appearance</div>
+    <div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(x=>`<button class="${cur===x[0]?'on':''}" data-act="theme" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   if(mode==='cloud' && user){
     modal(`<h3>Account</h3><p>Signed in as <b>${esc(user.email||user.displayName||'your account')}</b>.</p>
       <p class="muted">Your teams are saved to your account. If you use another device, sign in there and your teams will load. Changes made on another device show up the next time you open the app.</p>
-      <div class="bar"><button class="b red" data-act="signout">Sign out</button><button class="b alt" data-act="closemodal">Close</button></div>`);
+      ${themeBlock}
+      <div class="bar"><button class="b red" data-act="signout">Sign out</button><button class="b alt" data-act="closemodal">Close</button></div>`, still);
   } else {
     modal(`<h3>This device only</h3>
       <p class="muted">Your teams are saved on this phone only.${CLOUD_ON?' Sign in to save them to an account and use them on any device.':' Account sign-in has not been set up yet.'}</p>
-      <div class="bar">${CLOUD_ON?'<button class="b" data-act="gosignin">Sign in / create account</button>':''}<button class="b alt" data-act="closemodal">Close</button></div>`);
+      ${themeBlock}
+      <div class="bar">${CLOUD_ON?'<button class="b" data-act="gosignin">Sign in / create account</button>':''}<button class="b alt" data-act="closemodal">Close</button></div>`, still);
   }
 }
 
@@ -570,7 +666,7 @@ function openSend(payload){
     <a class="b alt" href="mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}">Email</a>
     <a class="b alt" href="sms:?&body=${encodeURIComponent(text)}">Text</a></div>`;
   if(payload.current){
-    h += `<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">`;
+    h += `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">`;
     if(mode==='cloud'){
       if(state.shareId){
         h += `<b>Live link</b><div class="muted">Anyone with this link sees the field, batting order and bench. It updates when you change the lineup.</div>
@@ -601,6 +697,7 @@ function swapPositions(aId, bId){
   const tmp = state.lineup[i].pos;
   state.lineup[i].pos = state.lineup[j].pos;
   state.lineup[j].pos = tmp;
+  animIds = new Set([aId,bId]);
   swapFrom = null; save(); render();
 }
 function fieldTap(id){
@@ -795,11 +892,11 @@ async function runOCR(file){
 document.addEventListener('click', async e=>{
   const t = e.target.closest('[data-tab],[data-act]');
   if(!t) return;
-  if(t.dataset.tab){ tab = t.dataset.tab; swapFrom = null; render(); return; }
+  if(t.dataset.tab){ tab = t.dataset.tab; swapFrom = null; render(); window.scrollTo(0,0); return; }
   const act = t.dataset.act, id = t.dataset.id;
 
   if(act==='closemodal'){
-    if(t.classList.contains('modal') && e.target!==t) return;
+    if(t.classList.contains('sheet-bg') && e.target!==t) return;
     closeModal();
   }
   else if(act.indexOf('auth-')===0){ authAction(act.slice(5)); }
@@ -818,14 +915,18 @@ document.addEventListener('click', async e=>{
     try{ await FB.a.signOut(FB.auth); }catch(err){ toast('Could not sign out'); }
   }
   else if(act==='account'){ openAccount(); }
+  else if(act==='theme'){ setTheme(t.dataset.m); openAccount(true); }
   else if(act==='teams'){ openTeams(); }
+  else if(act==='styleteam'){ openStyle(); }
+  else if(act==='setcolor'){ state.color = t.dataset.c; save(); render(); openStyle(true); }
+  else if(act==='setemoji'){ state.emoji = t.dataset.e; save(); render(); openStyle(true); }
   else if(act==='pickteam'){ useTeam(id); closeModal(); tab = 'lineup'; render(); }
   else if(act==='addteam'){
     const n = val('newTeamName');
     if(!n) return;
     const nt = newTeam(n);
     db.teams[nt.id] = nt; db.order.push(nt.id);
-    useTeam(nt.id); save(nt); closeModal(); tab = 'add'; render();
+    useTeam(nt.id); save(nt); closeModal(); tab = 'lineup'; render();
   }
   else if(act==='renameteam'){
     modal(`<h3>Rename team</h3><input type="text" id="renameInput" value="${esc(state.name)}" style="width:100%">
@@ -864,6 +965,8 @@ document.addEventListener('click', async e=>{
     importText = ''; statusMsg = ''; swapFrom = null;
     save(); closeModal(); render();
   }
+  else if(act==='emptyscan'){ tab = 'add'; render(); const p=$('photo'); if(p) p.click(); }
+  else if(act==='emptyadd'){ tab = 'add'; render(); const n=$('newName'); if(n) n.focus(); }
   else if(act==='up'||act==='down'){
     const i = findLineup(id), k = act==='up'?i-1:i+1;
     if(i>=0 && k>=0 && k<state.lineup.length){ [state.lineup[i],state.lineup[k]]=[state.lineup[k],state.lineup[i]]; save(); render(); }
@@ -872,7 +975,7 @@ document.addEventListener('click', async e=>{
   else if(act==='emptyspot'){
     if(swapFrom){
       const i = findLineup(swapFrom);
-      if(i>=0){ state.lineup[i].pos = t.dataset.pos; }
+      if(i>=0){ state.lineup[i].pos = t.dataset.pos; animIds = new Set([swapFrom]); }
       swapFrom = null; save(); render();
     }
   }
