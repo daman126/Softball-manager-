@@ -3,45 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10231a">
-<title>Pinch – Lineups, subs and games</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="pinch-icon-192.png">
+<title>Softball Lineup Manager</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <style>
-:root{--brand:#2e7d32;--chrome:#10231a;--amber:#fbbf24;--bg:#f4f6f4;--card:#fff;--text:#16211a;--muted:#66756b;--line:#e2e8e3;--red:#c62828;--shadow:0 1px 2px rgba(16,35,26,.05),0 8px 22px rgba(16,35,26,.07);--ease:cubic-bezier(.2,.8,.2,1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b120e;--card:#16201a;--text:#e8efe9;--muted:#93a69a;--line:#26332b;--chrome:#07100b;--shadow:0 1px 2px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--bg:#0b120e;--card:#16201a;--text:#e8efe9;--muted:#93a69a;--line:#26332b;--chrome:#07100b;--shadow:0 1px 2px rgba(0,0,0,.4)}
+:root{--brand:#2e7d32;--bg:#f2f5f1;--card:#fff;--text:#1b261d;--muted:#68786b;--line:#e1e8df;--red:#c62828;--amber:#f9a825;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1410;--card:#19221b;--text:#e9f0ea;--muted:#98aa9c;--line:#2a362c;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#0e1410;--card:#19221b;--text:#e9f0ea;--muted:#98aa9c;--line:#2a362c;--shadow:0 1px 2px rgba(0,0,0,.4)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);touch-action:manipulation}
-header{background:var(--chrome);color:#fff;padding:9px 10px;display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:5;min-height:62px;border-bottom:3px solid var(--brand);transition:border-color .4s var(--ease)}
-header .logo{display:flex;flex:none}
-header .team{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:14px;padding:6px 10px 6px 6px;font-size:16px;font-weight:800;text-align:left;font-family:inherit}
-header .team .emo{width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+header{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 62%,#000));color:#fff;padding:10px 10px;display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:5;min-height:62px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header .team{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:7px 10px 7px 7px;font-size:16px;font-weight:800;text-align:left}
+header .team .emo{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 header .team .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ib{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .15s var(--ease),background .2s}
-.ib:active{transform:scale(.9)}
-.ib.on{background:#fff;color:var(--chrome)}
+.ib{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ib.on{background:#fff;color:var(--brand)}
 .ib span,.tabs span{display:flex}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
-nav.tabs .trow{display:flex;padding:8px 6px 0;max-width:720px;margin:0 auto}
-nav.tabs .trow button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:8px 0;border-radius:12px;font-family:inherit;transition:background .25s,color .25s,transform .15s}
-nav.tabs .trow button:active{transform:scale(.93)}
+nav.tabs .trow{display:flex;padding:8px 6px 0}
+nav.tabs .trow button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:8px 0;border-radius:12px}
 nav.tabs .trow button.on{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
-nav.tabs .trow button.on svg{animation:bounce .45s var(--ease)}
-@keyframes bounce{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 .credit{min-height:58px;padding:6px 16px env(safe-area-inset-bottom);font-size:11px;color:var(--muted);display:flex;align-items:flex-start}
-.credit-inline{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 6px}
+.credit-inline{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 6px}
 body.bare header,body.bare nav.tabs{display:none}
 main{max-width:620px;margin:0 auto;padding:14px 12px 170px}
 body.bare main{padding-bottom:40px}
-main.enter>*{animation:rise .42s var(--ease) both}
-main.enter>*:nth-child(2){animation-delay:.05s}
-main.enter>*:nth-child(3){animation-delay:.1s}
-main.enter>*:nth-child(4){animation-delay:.15s}
-main.enter>*:nth-child(n+5){animation-delay:.2s}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
 h2{font-size:17px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
 .row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -52,22 +37,16 @@ h2{font-size:17px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 38px}
 .num{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none}
 .name{flex:1;min-width:0}
-.name input{width:100%;border:0;background:none;color:var(--text);font-size:17px;font-weight:700;padding:4px 0;font-family:inherit}
-.name .jn{display:flex;align-items:center;color:var(--muted);font-size:14px;font-weight:700}
-.name .jn input{width:56px;font-size:14px;color:var(--muted);border-bottom:1px dashed var(--line);padding:2px 4px}
-.jt{color:var(--muted);font-weight:600}
-select,input[type=text],input[type=password],input[type=date],input[type=time],textarea{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit}
+.name input{width:100%;border:0;background:none;color:var(--text);font-size:17px;font-weight:700;padding:4px 0}
+select,input[type=text],input[type=password],textarea{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
 select option{color:#111;background:#fff}
 select.pos{width:66px;padding:9px 4px;border:0;border-radius:999px;color:#fff;font-weight:800;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
-.b{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;cursor:pointer;font-family:inherit;transition:transform .15s var(--ease),opacity .2s}
-.b:active{transform:scale(.95)}
+.b{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;cursor:pointer;font-family:inherit}
 .b.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
 .b.red{background:var(--red);color:#fff}
 .b.sm{padding:7px 10px;font-size:13px;border-radius:10px}
-.b.big{padding:14px 22px;font-size:16px;border-radius:14px}
 .icon{padding:7px 10px}
 .b:disabled{opacity:.35}
-.linkbtn{background:none;border:0;color:var(--brand);font-weight:700;font-size:inherit;font-family:inherit;padding:0;cursor:pointer;text-decoration:underline}
 .muted{color:var(--muted);font-size:13px}
 .warn{background:#fff8e1;color:#6d4c00;border:1px solid var(--amber);border-radius:14px;padding:10px;font-size:13px;margin-bottom:12px}
 .info{background:#e3f2fd;color:#0d3c61;border:1px solid #90caf9;border-radius:14px;padding:10px;font-size:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -77,31 +56,27 @@ select.pos{width:66px;padding:9px 4px;border:0;border-radius:999px;color:#fff;fo
 .hero h2{font-size:21px;margin:10px 0 6px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bar.center{justify-content:center}
-textarea{width:100%;min-height:130px}
+textarea{width:100%;min-height:130px;font-family:inherit}
 pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;margin:0;max-height:220px;overflow:auto}
 svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-user-select:none;user-select:none;border-radius:14px}
 .pl{cursor:pointer}
-.pop{animation:pop .5s var(--ease);transform-box:fill-box;transform-origin:center}
-.subin{animation:dropin .75s var(--ease);transform-box:fill-box;transform-origin:center}
+.pop{animation:pop .5s ease-out;transform-box:fill-box;transform-origin:center}
 @keyframes pop{0%{transform:scale(.5);opacity:.3}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
-@keyframes dropin{0%{transform:translateY(-70px) scale(.5);opacity:0}60%{transform:translateY(6px) scale(1.12);opacity:1}100%{transform:none}}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
-.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .3s var(--ease)}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .25s ease-out}
 .still,.still .sheet{animation:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes up{from{transform:translateY(50px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sheet h3{margin:0 0 8px;font-size:19px;font-weight:800}
 .pick{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin-bottom:8px;padding:13px 14px}
 .hidden{display:none}
 .linkbox{word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;margin-top:6px}
-.sw,.em,.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.sw,.em{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .swb{width:42px;height:42px;border-radius:50%;border:3px solid transparent;outline:0}
 .swb.on{border-color:var(--text)}
 .emb{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:24px}
 .emb.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 15%,var(--card))}
-.chip{padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-weight:700;font-size:14px;font-family:inherit;transition:all .2s var(--ease)}
-.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;transform:scale(1.04)}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;color:var(--muted);padding:10px 6px;border-radius:9px;font-weight:700;font-size:14px;font-family:inherit}
 .seg button.on{background:var(--brand);color:#fff}
@@ -110,8 +85,7 @@ svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-u
 .banner .emo{width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
 .banner .bt{font-size:22px;font-weight:800;line-height:1.15}
 .banner .bs{opacity:.85;font-size:13px;margin-top:3px}
-.tcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);color:var(--text);font-family:inherit;transition:transform .15s var(--ease)}
-.tcard:active{transform:scale(.98)}
+.tcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--tc);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow);color:var(--text);font-family:inherit}
 .tcard .tbadge{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--tc) 16%,var(--bg));display:flex;align-items:center;justify-content:center;font-size:25px;flex:none}
 .tcard .tinfo{flex:1;min-width:0}
 .tcard .tname{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -121,60 +95,32 @@ svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-u
 .chev{font-size:26px;color:var(--muted)}
 .codebox{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
 .code{font-size:34px;font-weight:800;letter-spacing:.18em;margin:4px 0}
-.gcard{padding:12px 0;border-bottom:1px solid var(--line)}
-.gcard:last-child{border-bottom:0}
-.gtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.gdate{font-size:13px;font-weight:800;color:var(--brand)}
-.gopp{font-size:18px;font-weight:800;margin:2px 0}
-.gres{font-weight:800;font-size:15px;white-space:nowrap}
-.plan{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-.policy{font-size:14px;line-height:1.5;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
-.policy h4{margin:12px 0 4px;font-size:15px}
-.policy h4:first-child{margin-top:0}
-.policy p,.policy ul{margin:0 0 6px}
-.policy ul{padding-left:18px}
-.landing{max-width:520px;margin:0 auto}
-.lhero{text-align:center;padding:36px 8px 20px}
-.lhero h1{font-size:44px;margin:14px 0 4px;letter-spacing:-.03em}
-.lhero .tag2{color:var(--muted);font-size:17px;margin:0 0 22px}
-.lhero .lcta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.lhero .logo svg{animation:float 3.6s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
-.lfeat{display:grid;gap:10px;margin-top:14px}
-.fcard{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
-.fcard .fe{font-size:28px;line-height:1}
-.fcard b{display:block;font-size:16px;margin-bottom:2px}
-.authc{margin-top:18px}
-.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14px}
-.chk input{width:20px;height:20px;margin-top:1px;flex:none}
-.tblock{position:fixed;inset:0;z-index:60}
-.spot{position:fixed;z-index:61;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,16,12,.7);pointer-events:none;transition:all .35s var(--ease);border:2px solid var(--amber)}
-.tip{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,360px);z-index:62;background:var(--card);border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:rise .35s var(--ease)}
-.tip h3{margin:2px 0 6px;font-size:19px}
-.tip p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
-.tcount{font-size:12px;font-weight:800;color:var(--brand)}
-#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#16211a;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:70;max-width:90%;display:none;animation:rise .3s var(--ease)}
-@media (min-width:900px){main{max-width:720px}.sheet-bg{align-items:center}.sheet{border-radius:24px;max-height:80vh}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.dots{display:flex;gap:7px;justify-content:center;margin:16px 0}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--brand);width:22px;border-radius:5px}
+.onb{text-align:center}
+.onb .big{font-size:62px;line-height:1.1;margin:6px 0}
+.onb h3{font-size:22px}
+.onb p{color:var(--muted);font-size:15px;line-height:1.45;margin:0}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;display:none}
 </style>
 </head>
 <body>
 <header>
-  <span class="logo" id="hLogo"></span>
   <button class="team" id="teamBtn" data-act="teams"></button>
   <button class="ib" data-act="home" aria-label="Home"><span data-ic="home"></span></button>
   <button class="ib" data-act="send" aria-label="Send team list"><span data-ic="send"></span></button>
+  <button class="ib" data-act="reset" aria-label="Reset lineup"><span data-ic="trash"></span></button>
   <button class="ib" data-act="account" aria-label="Account"><span data-ic="user"></span></button>
 </header>
 <main id="main"></main>
 <nav class="tabs"><div class="trow" id="tabrow"></div><div class="credit">Built by Wilbur Congalton</div></nav>
 <div id="modalRoot"></div>
-<div id="tourRoot"></div>
 <div id="toast"></div>
 
 <script>
 /* =====================================================
-   CONFIG
+   FIREBASE CONFIG
    ===================================================== */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyA4kt-TciYIsPn4Lnm0uthl3hkJLTuig9Q",
@@ -184,11 +130,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "242405827489",
   appId: "1:242405827489:web:51cfe6b6193d21ead8e1e0"
 };
-const CONTACT_EMAIL = 'wilcongalton@gmail.com';
-const PRIVACY_VERSION = '2026-12-04';
 const CLOUD_ON = !!FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE') !== 0;
 const FB_VER = '10.12.2';
-const RB_SITE = 'https://that-rosedale-bounce.netlify.app';
 
 const POS = ['P','C','1B','2B','3B','SS','LF','CF','RF','DP','FLEX'];
 const FIELD_XY = {
@@ -198,56 +141,32 @@ const FIELD_XY = {
 const DEF_COLOR = '#2e7d32', DEF_EMOJI = '🥎';
 const COLORS = ['#2e7d32','#1565c0','#c62828','#1a237e','#6a1b9a','#ef6c00','#00838f','#263238'];
 const EMOJIS = ['🥎','⚾','🦁','🐻','🦅','🔥','⭐','🏆','⚡','🐯','🦈','🐍'];
-const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['add','Add'],['games','Games']];
+const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['add','Add'],['lists','Lists']];
+const ONB = [
+  {e:'🥎',t:'Welcome to Lineup Manager',d:'Build your softball lineup, run subs during the game and share it with your team. Here’s a quick tour.'},
+  {e:'📷',t:'Add your players',d:'On the Add tab, scan a photo of your coach’s message or type a list. It picks out the starting field and batting order and ignores everything else.'},
+  {e:'🏟️',t:'Run the field',d:'Tap a player on the Field tab to sub them out for someone on the bench. Double-tap a player to swap positions with another player.'},
+  {e:'🪑',t:'Bench and subs',d:'Players on the Bench tab can be subbed in any time. They take the batting spot and position of the player they replace.'},
+  {e:'👥',t:'Teams and collaboration',d:'Tap the house button to see all your teams. Make a team Solo, or Collaborative so other coaches can join with a code and edit it with you.'},
+  {e:'📤',t:'Save and send',d:'Save game lists on the Lists tab. Use the send button to share your lineup by text or email, or create a live link anyone can open.'}
+];
 const ICONS = {
   lineup:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/>',
   field:'<path d="M12 3l9 9-9 9-9-9z"/>',
   bench:'<path d="M5 11h14M6 11V6h12v5M6 11v8M18 11v8M4 15h16"/>',
   add:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-  games:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  lists:'<path d="M6 3h12v18l-6-4-6 4z"/>',
   home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
   send:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
 };
 function ic(n,s){ s=s||22; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`; }
-let logoN = 0;
-function logoSvg(size){
-  const id = 'pg'+(logoN++);
-  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9a40"/><stop offset="1" stop-color="#1b5e20"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#${id})"/><rect x="15" y="15" width="34" height="34" rx="7" transform="rotate(45 32 32)" fill="#fff"/><path fill="#1b5e20" fill-rule="evenodd" d="M23.5 21H32.5a8 8 0 0 1 0 16H28.5V43H23.5ZM28.5 26H32.5a3 3 0 0 1 0 6H28.5Z"/><circle cx="50" cy="14" r="5.5" fill="#fbbf24" stroke="#d97706" stroke-width="1"/></svg>`;
-}
-
-const TOUR = [
-  {t:'Welcome to Pinch',d:'A quick tour of the buttons you’ll use most. It takes about a minute, and you can skip it any time.'},
-  {t:'Home',d:'Tap the house to see all your teams, your next game for each, and to create or join a team.',sel:'[data-act="home"]',go:{home:true}},
-  {t:'Your team',d:'Tap the team name to switch teams, change its colour and badge, or invite other coaches with a code.',sel:'#teamBtn',go:{home:false,tab:'lineup'}},
-  {t:'Add players',d:'The Add tab is where players go in. Type them one by one, or paste or scan a list.',sel:'[data-tab="add"]',go:{tab:'add'}},
-  {t:'Scan a photo',d:'Scan a photo of your coach’s message and Pinch builds the field and batting order, ignoring everything else. Check it before adding.',sel:'#scanLbl',go:{tab:'add'}},
-  {t:'Positions',d:'On the Lineup tab, tap Plays on a player to say where they can play. You’ll get a warning if you put them somewhere else.',sel:'[data-act="posopen"]',go:{tab:'lineup'}},
-  {t:'Run the field',d:'On the Field tab, tap a player to sub them out. Double-tap a player to swap positions with someone else.',sel:'[data-tab="field"]',go:{tab:'field'}},
-  {t:'Game plan',d:'Plan the changes you expect to make, then tap Make change mid-game and watch the swap happen.',sel:'#planCard',go:{tab:'field'}},
-  {t:'Bench',d:'Bench players wait here. Sub them in any time and they take over the batting spot and position.',sel:'[data-tab="bench"]',go:{tab:'bench'}},
-  {t:'Games',d:'Keep your draw here, set a lineup for each game, and reuse what worked last time against the same team.',sel:'[data-tab="games"]',go:{tab:'games'}},
-  {t:'Share',d:'Send a lineup as a picture, as text, or as a live link that updates itself.',sel:'[data-act="send"]'},
-  {t:'You’re ready',d:'You can replay this tour any time from the person icon at the top. Have a great season.'}
-];
-
-const POLICY_HTML = `
-<h4>Who we are</h4><p>Pinch is a team lineup app built and run by Wilbur Congalton in New Zealand. Questions about privacy: ${CONTACT_EMAIL}.</p>
-<h4>What we collect</h4><ul><li>Your account: email address, and your name if you sign in with Google.</li><li>What you add: team names, player first names or nicknames, optional jersey numbers, the positions players can play, lineups, games and notes.</li><li>Basic technical data (like IP address and device type) that our providers use to run and secure the service.</li></ul>
-<h4>Why we use it</h4><p>To run the app, keep your teams in sync across your devices, let people you invite edit a team with you, and show live links you choose to create. We don’t sell your data and we don’t show ads.</p>
-<h4>Who can see it</h4><ul><li>You.</li><li>Anyone you invite to a collaborative team with its code. They can see and edit that team.</li><li>Anyone you give a live link to. It shows the field, batting order, bench and jersey numbers for that team.</li><li>Our providers: Google Firebase (sign-in and database) and Netlify (website hosting). They may store data outside New Zealand.</li></ul>
-<h4>Game data</h4><p>If you link a team, Pinch fetches that team’s public fixtures and results from That Rosedale Bounce, a community website. Only the team number you provide is sent.</p>
-<h4>Children and young people</h4><p>Many players are under 16. Only coaches, managers or parents should add players, and only with a parent or guardian’s OK. Use first names or nicknames only. Don’t add photos, birthdates or contact details. Think before sharing a live link or lineup picture publicly. You must be 16 or older to create an account.</p>
-<h4>Photos you scan</h4><p>Photos are read on your own device to pull out text. They are not uploaded to us. Lineup pictures you share are also made on your device.</p>
-<h4>Keeping and deleting</h4><p>We keep your data until you delete it. You can delete teams, or your whole account, in the app (person icon, then Delete my account). Short-lived backups held by our providers may take a little longer to clear.</p>
-<h4>Your rights</h4><p>Under the New Zealand Privacy Act 2020 you can ask to see or correct your information by emailing us. You can also complain to the Office of the Privacy Commissioner (privacy.org.nz).</p>
-<h4>Changes</h4><p>If we change this policy in a way that matters, we’ll ask you to agree again. Version ${PRIVACY_VERSION}.</p>`;
 
 let FB = null;
 let mode = 'local';
 let user = null;
 let view = 'loading';
-let authMode = 'signup';
 let db = {teams:{}, order:[], current:null};
 let state = null;
 let tab = 'lineup';
@@ -264,18 +183,11 @@ let sendPayload = null;
 let toastTimer = null;
 let saveTimer = null;
 let dirty = {};
-let animIds = new Map();
+let animIds = new Set();
 let unsub = null;
 let pendingSwitch = null;
+let onbStep = 0;
 let ntMode = 'solo', ntName = '';
-let pendingGuard = null, pendingAllow = null;
-let posTarget = null;
-let drawText = '', drawStatus = '', drawTeamName = '';
-let gameEditId = null;
-let pendingTour = false;
-let tourI = 0;
-let lastKey = '';
-let syncing = false;
 
 /* ---------- theme ---------- */
 function curTheme(){ try{ return localStorage.getItem('softballTheme')||'auto'; }catch(e){ return 'auto'; } }
@@ -290,10 +202,8 @@ setTheme(curTheme());
 function $(id){ return document.getElementById(id); }
 function val(id){ const e=$(id); return e ? e.value.trim() : ''; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
-function pad(n){ return String(n).padStart(2,'0'); }
-function escapeRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
 function posOptions(sel){
   return '<option value="">—</option>'+POS.map(p=>`<option ${p===sel?'selected':''}>${p}</option>`).join('');
 }
@@ -304,9 +214,6 @@ function posColor(p){
   if(p==='DP'||p==='FLEX') return '#7b1fa2';
   return '#78909c';
 }
-function eligible(p,pos){ return !pos || !p || !p.can || !p.can.length || p.can.indexOf(pos)>=0; }
-function posLabel(p){ return (p.can&&p.can.length) ? p.can.join('·') : 'Any'; }
-function plabel(p){ return esc(p.name)+(p.num?` <span class="jt">#${esc(p.num)}</span>`:''); }
 function findLineup(id){ return state.lineup.findIndex(p=>p.id===id); }
 function findBench(id){ return state.bench.findIndex(p=>p.id===id); }
 function toast(msg){
@@ -314,33 +221,20 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.style.display='none'; },2800);
 }
 function fmtDate(ms){ try{ return new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(e){ return ''; } }
-function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-function fmtTime(t){ if(!t) return ''; const h=parseInt(t.slice(0,2),10), m=t.slice(3,5); return (h%12||12)+':'+m+(h>=12?'pm':'am'); }
-function fmtGameDate(g){
-  let s = '';
-  try{ s = new Date(g.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}); }catch(e){ s = g.date; }
-  return s+(g.time?' · '+fmtTime(g.time):'');
-}
 function typing(){
   const a = document.activeElement;
   return !!a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT') && !!$('main').contains(a);
 }
-function creditInline(){ return `<div class="credit-inline">Built by Wilbur Congalton · <button class="linkbtn" data-act="policy">Privacy policy</button></div>`; }
+function creditInline(){ return '<div class="credit-inline">Built by Wilbur Congalton</div>'; }
 function isOwner(t){ return !t.owner || !user || t.owner===user.uid; }
-function nextGame(t){
-  const td = todayISO();
-  const up = (t.games||[]).filter(g=>g.date>=td).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  return up[0]||null;
-}
 
 /* ---------- data layer ---------- */
 function newTeam(name, lineup, bench){
-  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], games:[], plan:[], nh:{grade:'',team:''}, rb:null, shareId:null, color:DEF_COLOR, emoji:DEF_EMOJI,
+  return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, color:DEF_COLOR, emoji:DEF_EMOJI,
     owner:user?user.uid:null, members:user?[user.uid]:[], collaborative:false, code:null, created:Date.now(), updated:Date.now()};
 }
 function normTeam(t){
-  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[]; t.games = t.games||[]; t.plan = t.plan||[];
-  t.nh = t.nh||{grade:'',team:''}; t.rb = t.rb||null;
+  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[];
   t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
   t.color = t.color||DEF_COLOR; t.emoji = t.emoji||DEF_EMOJI;
   t.owner = t.owner||null; t.members = t.members||[]; t.collaborative = !!t.collaborative; t.code = t.code||null;
@@ -377,13 +271,13 @@ function save(t, create){
 }
 function teamRef(id){ return FB.fs.doc(FB.fdb,'teams',id); }
 function contentOf(t){
-  return clone({name:t.name, lineup:t.lineup, bench:t.bench, lists:t.lists, games:t.games, plan:t.plan, nh:t.nh, rb:t.rb||null, shareId:t.shareId||null, color:t.color, emoji:t.emoji, updated:t.updated});
+  return clone({name:t.name, lineup:t.lineup, bench:t.bench, lists:t.lists, shareId:t.shareId||null, color:t.color, emoji:t.emoji, updated:t.updated});
 }
 async function publishShareFor(t){
   const data = {
     owner:user.uid, teamId:t.id, teamName:t.name, color:t.color||DEF_COLOR, emoji:t.emoji||DEF_EMOJI,
-    lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||'',num:p.num||''})),
-    bench:t.bench.map(p=>({name:p.name,num:p.num||''})),
+    lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||''})),
+    bench:t.bench.map(p=>({name:p.name})),
     updated:Date.now()
   };
   await FB.fs.setDoc(FB.fs.doc(FB.fdb,'shares',t.shareId), data);
@@ -480,7 +374,7 @@ function startLocal(){
   let cur = null;
   try{ cur = localStorage.getItem('softballCurrentlocal'); localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(e){}
   useTeam(db.teams[cur] ? cur : db.order[0]);
-  view = 'app'; homeOpen = true;
+  view = 'app';
 }
 function friendlyAuthError(e){
   const c = e && e.code || '';
@@ -499,7 +393,6 @@ async function authAction(kind){
   if(!FB) return;
   const email = val('authEmail'), pw = $('authPw') ? $('authPw').value : '';
   const A = FB.a;
-  if(kind==='signup' && !($('agree') && $('agree').checked)){ setAuthMsg('Please tick the box to agree to the privacy policy.'); return; }
   setAuthMsg('Working…');
   try{
     if(kind==='signin') await A.signInWithEmailAndPassword(FB.auth, email, pw);
@@ -573,78 +466,13 @@ async function removeTeam(t){
   }
 }
 
-/* ---------- consent, tour, account ---------- */
-async function ensureConsent(u){
-  const key = 'pinchPrivacy_'+u.uid;
-  try{ if(localStorage.getItem(key)===PRIVACY_VERSION) return true; }catch(e){}
-  try{
-    const s = await FB.fs.getDoc(FB.fs.doc(FB.fdb,'users',u.uid,'meta','privacy'));
-    if(s.exists() && s.data().version===PRIVACY_VERSION){ try{ localStorage.setItem(key,PRIVACY_VERSION); }catch(e){} return true; }
-  }catch(e){}
-  return false;
-}
-function lockModal(html){
-  $('modalRoot').innerHTML = `<div class="sheet-bg still"><div class="sheet"><div class="grab"></div>${html}</div></div>`;
-}
-function openConsent(){
-  lockModal(`<h3>Privacy policy</h3><p class="muted">Please read and agree to continue.</p><div class="policy">${POLICY_HTML}</div>
-    <div class="bar"><button class="b" data-act="consentyes">Agree and continue</button><button class="b alt" data-act="consentno">Decline and sign out</button></div>`);
-}
-function startTour(){
-  closeModal();
-  const r = $('tourRoot');
-  r.innerHTML = `<div class="tblock"></div><div class="spot" id="tSpot"></div><div class="tip" id="tTip"></div>`;
-  tourShow(0);
-}
-function tourShow(i){
-  tourI = i; const s = TOUR[i];
-  if(s.go){ if(typeof s.go.home==='boolean') homeOpen = s.go.home; if(s.go.tab) tab = s.go.tab; }
-  render();
-  setTimeout(()=>{
-    const sp = $('tSpot'), tip = $('tTip'); if(!sp || !tip) return;
-    const el = s.sel ? document.querySelector(s.sel) : null;
-    let rect = null;
-    if(el){ el.scrollIntoView({block:'center',inline:'nearest'}); rect = el.getBoundingClientRect(); }
-    const vh = window.innerHeight, vw = window.innerWidth;
-    if(rect) sp.style.cssText = `top:${rect.top-6}px;left:${rect.left-6}px;width:${rect.width+12}px;height:${rect.height+12}px;`;
-    else sp.style.cssText = `top:${vh/2}px;left:${vw/2}px;width:0;height:0;border-color:transparent;`;
-    const last = i===TOUR.length-1;
-    tip.innerHTML = `<div class="tcount">${i+1} / ${TOUR.length}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p>
-      <div class="bar"><button class="b alt sm" data-act="tourend">${last?'Close':'Skip'}</button>${i>0?'<button class="b alt sm" data-act="tourback">Back</button>':''}<button class="b sm" data-act="${last?'tourend':'tournext'}">${last?'Finish':'Next'}</button></div>`;
-    if(rect){
-      const below = rect.top < vh/2;
-      tip.style.top = below ? (rect.bottom+16)+'px' : 'auto';
-      tip.style.bottom = below ? 'auto' : (vh-rect.top+16)+'px';
-    } else { tip.style.top = (vh/2-120)+'px'; tip.style.bottom = 'auto'; }
-  }, 90);
-}
-function endTour(){
-  $('tourRoot').innerHTML = '';
-  homeOpen = true; tab = 'lineup'; render();
-}
-async function deleteAccount(){
-  closeModal(); toast('Deleting your account…');
-  if(unsub){ unsub(); unsub = null; }
-  try{
-    for(const id of db.order.slice()){ try{ await removeTeam(db.teams[id]); }catch(e){} }
-    try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'users',user.uid,'meta','privacy')); }catch(e){}
-    await FB.a.deleteUser(FB.auth.currentUser);
-    toast('Your account was deleted');
-  }catch(e){
-    toast(e.code==='auth/requires-recent-login' ? 'For security, sign out, sign in again, then delete.' : 'Could not delete: '+(e.code||e.message));
-    try{ await loadCloud(); render(); }catch(err){}
-  }
-}
-
 /* ---------- boot ---------- */
 function buildChrome(){
   document.querySelectorAll('[data-ic]').forEach(e=>{ e.innerHTML = ic(e.dataset.ic); });
-  $('hLogo').innerHTML = logoSvg(36);
   $('tabrow').innerHTML = TABS.map(t=>`<button data-tab="${t[0]}"><span>${ic(t[0],24)}</span>${t[1]}</button>`).join('');
 }
 async function boot(){
   buildChrome();
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
   const shareId = new URLSearchParams(location.search).get('share');
   view = 'loading'; render();
   if(CLOUD_ON){ try{ await initFirebase(); }catch(e){ FB = null; } }
@@ -654,18 +482,16 @@ async function boot(){
       if(u){
         user = u; mode = 'cloud'; view = 'loading'; render();
         try{
-          await loadCloud(); view = 'app'; homeOpen = true; render();
-          const consented = await ensureConsent(u);
-          const tourKey = 'pinchTour_'+u.uid;
+          await loadCloud(); view = 'app'; homeOpen = false;
+          const flag = 'softballOnb_'+u.uid;
           let seen = false;
-          try{ seen = localStorage.getItem(tourKey)==='1'; }catch(e){}
+          try{ seen = localStorage.getItem(flag)==='1'; }catch(e){}
           const fresh = u.metadata && u.metadata.creationTime && u.metadata.creationTime===u.metadata.lastSignInTime;
-          const wantTour = fresh && !seen;
-          if(wantTour){ try{ localStorage.setItem(tourKey,'1'); }catch(e){} }
-          if(!consented){ pendingTour = wantTour; openConsent(); }
-          else if(wantTour){ startTour(); }
+          render();
+          if(fresh && !seen){ try{ localStorage.setItem(flag,'1'); }catch(e){} openOnboarding(); }
           return;
-        }catch(e){
+        }
+        catch(e){
           authMsg = e.code==='permission-denied' ? 'The database rules need updating. Publish the latest Firestore rules, then reload.' : 'Could not load your teams: '+(e.code||e.message);
           view = 'auth';
         }
@@ -674,7 +500,7 @@ async function boot(){
         if(unsub){ unsub(); unsub = null; }
         let guest = false;
         try{ guest = localStorage.getItem('softballGuest')==='1'; }catch(e){}
-        if(guest) startLocal(); else { mode = 'local'; view = (view==='auth') ? 'auth' : 'landing'; }
+        if(guest) startLocal(); else { mode = 'local'; view = 'auth'; }
       }
       render();
     });
@@ -702,23 +528,21 @@ function warnings(){
   if(state.lineup.length && missing.length) w.push('No one at: '+missing.join(', '));
   const none = state.lineup.filter(p=>!p.pos).length;
   if(none) w.push(`${none} player(s) in the batting order have no position`);
-  state.lineup.forEach(p=>{ if(p.pos && !eligible(p,p.pos)) w.push(`${p.name} isn’t set up to play ${p.pos}`); });
   return w;
 }
 
 /* ---------- text ---------- */
-function nameNum(x){ return x.name+(x.num?' #'+x.num:''); }
 function buildText(p){
   const L = p.lineup, B = p.bench;
   if(!L.length && !B.length) return 'No players yet.';
   let t = p.name ? p.name+(p.title?' – '+p.title:'')+'\n\n' : '';
   const f = L.filter(x=>x.pos).sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos));
-  if(f.length) t += 'STARTING FIELD\n'+f.map(x=>`${x.pos} – ${nameNum(x)}`).join('\n')+'\n\n';
-  if(L.length) t += 'BATTING ORDER\n'+L.map((x,i)=>`${i+1}. ${nameNum(x)}`).join('\n')+'\n';
-  if(B.length) t += '\nBENCH\n'+B.map(x=>nameNum(x)).join('\n')+'\n';
+  if(f.length) t += 'STARTING FIELD\n'+f.map(x=>`${x.pos} – ${x.name}`).join('\n')+'\n\n';
+  if(L.length) t += 'BATTING ORDER\n'+L.map((x,i)=>`${i+1}. ${x.name}`).join('\n')+'\n';
+  if(B.length) t += '\nBENCH\n'+B.map(x=>x.name).join('\n')+'\n';
   return t.trim();
 }
-function currentPayload(){ return {current:true, name:state.name, color:state.color, emoji:state.emoji, lineup:state.lineup, bench:state.bench}; }
+function currentPayload(){ return {current:true, name:state.name, lineup:state.lineup, bench:state.bench}; }
 
 /* ---------- field svg ---------- */
 function fieldSvg(lineup, interactive){
@@ -746,22 +570,18 @@ function fieldSvg(lineup, interactive){
     } else {
       const p = here[0];
       const n = lineup.indexOf(p)+1;
-      const nm0 = p.name.length>9 ? p.name.slice(0,8)+'…' : p.name;
-      const label = p.num ? nm0+' #'+p.num : nm0;
-      const pw = Math.min(112, Math.max(60, label.length*6.8+18));
+      const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
       const picked = interactive && swapFrom===p.id;
-      const bad = !eligible(p,pos);
       const stroke = picked ? '#f9a825' : (here.length>1 ? '#ff5252' : '#fff');
-      const cls = animIds.get(p.id);
-      svg += `<g class="${interactive?'pl':''}${cls?' '+cls:''}" ${interactive?`data-act="fieldtap" data-id="${p.id}"`:''}>
+      const pop = animIds.has(p.id) ? ' pop' : '';
+      svg += `<g class="${interactive?'pl':''}${pop}" ${interactive?`data-act="fieldtap" data-id="${p.id}"`:''}>
         <circle cx="${x}" cy="${y+1}" r="21" fill="rgba(0,0,0,.25)"/>
         <circle cx="${x}" cy="${y}" r="20" style="fill:var(--brand)" stroke="${stroke}" stroke-width="${picked?5:3}"/>
         <text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${n}</text>
         <circle cx="${x+16}" cy="${y-16}" r="10" fill="${posColor(pos)}" stroke="#fff" stroke-width="2"/>
         <text x="${x+16}" y="${y-12.8}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${pos}</text>
-        ${bad?`<circle cx="${x-16}" cy="${y-16}" r="9" fill="#f9a825" stroke="#fff" stroke-width="2"/><text x="${x-16}" y="${y-12}" text-anchor="middle" font-size="12" font-weight="800" fill="#3a2a00">!</text>`:''}
-        <rect x="${x-pw/2}" y="${y+24}" width="${pw}" height="17" rx="8.5" fill="rgba(0,0,0,.72)"/>
-        <text x="${x}" y="${y+36.5}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(label)}</text></g>`;
+        <rect x="${x-40}" y="${y+24}" width="80" height="17" rx="8.5" fill="rgba(0,0,0,.72)"/>
+        <text x="${x}" y="${y+36.5}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(nm)}</text></g>`;
     }
   });
   return svg+'</svg>';
@@ -776,70 +596,44 @@ function render(){
   document.body.classList.toggle('bare', view!=='app');
   const m = $('main');
   if(view==='loading'){ m.innerHTML = '<div class="empty">Loading…</div>'; return; }
-  if(view==='landing') m.innerHTML = renderLanding();
-  else if(view==='auth') m.innerHTML = renderAuth();
-  else if(view==='share') m.innerHTML = renderShare();
-  else {
-    $('teamBtn').innerHTML = `<span class="emo">${esc(state.emoji)}</span><span class="tn">${esc(state.name)}</span>${state.collaborative?'<span>👥</span>':''}<span>▾</span>`;
-    const hb = document.querySelector('[data-act="home"]'); if(hb) hb.classList.toggle('on', homeOpen);
-    document.querySelectorAll('#tabrow button').forEach(b=>b.classList.toggle('on', !homeOpen && b.dataset.tab===tab));
-    if(homeOpen) m.innerHTML = renderHome();
-    else if(tab==='lineup') m.innerHTML = renderLineup();
-    else if(tab==='field') m.innerHTML = renderField();
-    else if(tab==='bench') m.innerHTML = renderBench();
-    else if(tab==='add') m.innerHTML = renderAdd();
-    else m.innerHTML = renderGames();
-  }
-  const key = view+'|'+homeOpen+'|'+tab+'|'+(state?state.id:'')+'|'+authMode;
-  if(key!==lastKey){ lastKey = key; m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); }
-  animIds = new Map();
-}
-
-function renderLanding(){
-  const feat = (e,t,d)=>`<div class="fcard"><div class="fe">${e}</div><div><b>${t}</b><span class="muted">${d}</span></div></div>`;
-  return `<div class="landing">
-    <div class="lhero"><span class="logo" style="display:inline-flex">${logoSvg(96)}</span><h1>Pinch</h1>
-      <p class="tag2">Lineups, subs and games for your team.</p>
-      <div class="lcta"><button class="b big" data-act="start">Get started</button><button class="b alt big" data-act="signinview">Sign in</button></div>
-      <p style="margin-top:16px"><button class="linkbtn" data-act="guest">Try it without an account</button></p></div>
-    <div class="lfeat">
-      ${feat('📷','Scan a lineup photo','Snap your coach’s message and Pinch builds the batting order and field for you.')}
-      ${feat('🏟️','Run the field','Tap to sub, double-tap to swap, and get a warning if someone is out of position.')}
-      ${feat('🖼️','Share a lineup card','Save or send a clean picture of the lineup, or share a live link that updates itself.')}
-      ${feat('📅','Plan your games','Sync your draw, set a lineup for each game and reuse what worked.')}
-      ${feat('👥','Coach together','Invite other coaches with a team code and edit the same team.')}
-    </div>${creditInline()}</div>`;
+  if(view==='auth'){ m.innerHTML = renderAuth(); return; }
+  if(view==='share'){ m.innerHTML = renderShare(); return; }
+  $('teamBtn').innerHTML = `<span class="emo">${esc(state.emoji)}</span><span class="tn">${esc(state.name)}</span>${state.collaborative?'<span>👥</span>':''}<span>▾</span>`;
+  const hb = document.querySelector('[data-act="home"]'); if(hb) hb.classList.toggle('on', homeOpen);
+  document.querySelectorAll('#tabrow button').forEach(b=>b.classList.toggle('on', !homeOpen && b.dataset.tab===tab));
+  if(homeOpen) m.innerHTML = renderHome();
+  else if(tab==='lineup') m.innerHTML = renderLineup();
+  else if(tab==='field') m.innerHTML = renderField();
+  else if(tab==='bench') m.innerHTML = renderBench();
+  else if(tab==='add') m.innerHTML = renderAdd();
+  else m.innerHTML = renderLists();
+  animIds = new Set();
 }
 
 function renderAuth(){
-  const su = authMode==='signup';
-  return `<div class="card authc">
-    <button class="linkbtn" data-act="tolanding" style="text-decoration:none">‹ Back</button>
-    <div style="text-align:center;margin:6px 0 14px"><span style="display:inline-flex">${logoSvg(64)}</span>
-    <h2 style="font-size:22px;margin:8px 0 2px">${su?'Create your account':'Welcome back'}</h2>
-    <p class="muted" style="margin:0">${su?'Keep your teams and lineups on every device.':'Sign in to your Pinch account.'}</p></div>
+  return `<div class="card hero" style="margin-top:24px;text-align:left">
+    <div style="text-align:center"><div class="big" style="font-size:48px">🥎</div><h2 style="font-size:22px;margin:8px 0 4px">Lineup Manager</h2>
+    <p class="muted" style="margin:0 0 14px">Sign in to keep your teams and lineups on any device.</p></div>
     <input type="text" id="authEmail" placeholder="Email" autocomplete="email" inputmode="email" style="width:100%;margin-bottom:8px">
-    <input type="password" id="authPw" placeholder="Password (6+ characters)" autocomplete="${su?'new-password':'current-password'}" style="width:100%;margin-bottom:8px">
-    ${su?`<label class="chk"><input type="checkbox" id="agree"><span>I’m 16 or older and I agree to the <button class="linkbtn" data-act="policy">privacy policy</button>.</span></label>`:''}
-    <div class="bar"><button class="b" data-act="${su?'auth-signup':'auth-signin'}" style="flex:1">${su?'Create account':'Sign in'}</button></div>
+    <input type="password" id="authPw" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:100%;margin-bottom:8px">
+    <div class="bar"><button class="b" data-act="auth-signin">Sign in</button><button class="b alt" data-act="auth-signup">Create account</button></div>
     <div class="bar"><button class="b alt" data-act="auth-google" style="width:100%">Continue with Google</button></div>
-    <p class="muted" style="margin:8px 0 0">By continuing with Google you agree to the <button class="linkbtn" data-act="policy">privacy policy</button>.</p>
     <div class="muted" id="authMsg" style="margin-top:10px;min-height:18px">${esc(authMsg)}</div>
-    <div class="bar"><button class="b alt sm" data-act="${su?'signinview':'signupview'}">${su?'I already have an account':'New here? Create an account'}</button>${su?'':'<button class="b alt sm" data-act="auth-reset">Forgot password?</button>'}<button class="b alt sm" data-act="guest">Use without an account</button></div>
+    <div class="bar"><button class="b alt sm" data-act="auth-reset">Forgot password?</button><button class="b alt sm" data-act="guest">Use without an account</button></div>
   </div>${creditInline()}`;
 }
 
 function renderShare(){
   const d = shareData;
   if(!d || d.error){
-    return `<div class="card hero" style="margin-top:24px"><span style="display:inline-flex">${logoSvg(56)}</span><h2>Lineup</h2><p class="muted">${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Pinch</a></div>${creditInline()}`;
+    return `<div class="card hero" style="margin-top:24px"><div class="big">🥎</div><h2>Lineup</h2><p class="muted">${esc(d?d.error:'Loading…')}</p><a class="b" href="${esc(location.pathname)}">Open Lineup Manager</a></div>${creditInline()}`;
   }
   const L = d.lineup||[], B = d.bench||[];
   let h = `<div class="banner"><div class="emo">${esc(d.emoji||DEF_EMOJI)}</div><div><div class="bt">${esc(d.teamName||'Team')}</div><div class="bs">Lineup · updated ${esc(new Date(d.updated||Date.now()).toLocaleString())}</div></div></div>`;
   h += `<div class="card"><h2>Field</h2>${fieldSvg(L,false)}</div>`;
-  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${plabel(p)}</b></div>${p.pos?`<span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${esc(p.pos)}</span>`:''}</div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
-  if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${plabel(p)}</b></div></div>`).join('')}</div>`;
-  h += `<div style="text-align:center;margin-top:6px"><span style="display:inline-flex;vertical-align:middle">${logoSvg(28)}</span> <span class="muted">Made with Pinch</span> · <a class="linkbtn" href="${esc(location.pathname)}">Open the app</a></div>${creditInline()}`;
+  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${esc(p.name)}</b></div>${p.pos?`<span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${esc(p.pos)}</span>`:''}</div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
+  if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${esc(p.name)}</b></div></div>`).join('')}</div>`;
+  h += `<div style="text-align:center"><a class="b alt" href="${esc(location.pathname)}">Open Lineup Manager</a></div>${creditInline()}`;
   return h;
 }
 
@@ -848,12 +642,10 @@ function renderHome(){
   db.order.forEach(id=>{
     const t = db.teams[id];
     const active = id===db.current;
-    const ng = nextGame(t);
     h += `<button class="tcard" style="--tc:${esc(t.color||DEF_COLOR)}" data-act="pickteam" data-id="${id}">
       <div class="tbadge">${esc(t.emoji||DEF_EMOJI)}</div>
       <div class="tinfo"><div class="tname">${esc(t.name)}</div>
         <div class="muted">${t.lineup.length} batting · ${t.bench.length} bench</div>
-        ${ng?`<div class="muted"><b>Next:</b> ${esc(fmtGameDate(ng))} vs ${esc(ng.opp||'TBC')}</div>`:''}
         <div class="tags"><span class="tag">${t.collaborative?'👥 Collaborative ('+(t.members.length||1)+')':'🔒 Solo'}</span>${active?'<span class="tag on">Open now</span>':''}</div></div>
       <span class="chev">›</span></button>`;
   });
@@ -865,7 +657,7 @@ function renderHome(){
 function renderLineup(){
   if(!state.lineup.length && !state.bench.length){
     return `<div class="card hero"><div class="big">${esc(state.emoji)}</div><h2>Build your lineup</h2>
-      <p class="muted">Scan a photo of your coach’s message, or add your players by hand.</p>
+      <p class="muted">Scan a photo of your coach's message, or add your players by hand.</p>
       <div class="bar center"><button class="b" data-act="emptyscan">📷 Scan a photo</button><button class="b alt" data-act="emptyadd">Add players</button></div></div>`;
   }
   const w = warnings();
@@ -877,7 +669,7 @@ function renderLineup(){
     h += `<div class="pitem">
       <div class="prow">
         <div class="num">${i+1}</div>
-        <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"><div class="jn">#<input value="${esc(p.num||'')}" data-jnum="${p.id}" inputmode="numeric" maxlength="3" placeholder="No." aria-label="Jersey number"></div></div>
+        <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div>
         <select class="pos" style="background:${posColor(p.pos)}" data-setpos="${p.id}" aria-label="Position">${posOptions(p.pos)}</select>
         <button class="b alt icon" data-act="up" data-id="${p.id}" ${i===0?'disabled':''}>▲</button>
         <button class="b alt icon" data-act="down" data-id="${p.id}" ${i===state.lineup.length-1?'disabled':''}>▼</button>
@@ -885,7 +677,6 @@ function renderLineup(){
       <div class="acts">
         <button class="b sm" data-act="subout" data-id="${p.id}">Sub out</button>
         <button class="b alt sm" data-act="swapstart" data-id="${p.id}">Swap pos</button>
-        <button class="b alt sm" data-act="posopen" data-id="${p.id}" data-kind="lineup">Plays: ${esc(posLabel(p))}</button>
         <button class="b alt sm" data-act="tobench" data-id="${p.id}">To bench</button>
         <button class="b alt sm" data-act="remove" data-id="${p.id}">Remove</button>
       </div>
@@ -897,12 +688,6 @@ function renderLineup(){
   return h;
 }
 
-function planItems(){
-  return state.plan.map(it=>{
-    const o = state.lineup.find(p=>p.id===it.outId), n = state.bench.find(p=>p.id===it.inId);
-    return {it:it, o:o, n:n, ok:!!o && !!n};
-  });
-}
 function renderField(){
   const extras = state.lineup.filter(p=>p.pos==='DP'||p.pos==='FLEX');
   const w = warnings();
@@ -914,30 +699,20 @@ function renderField(){
     h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
   }
   h += `<div class="card"><h2>Field</h2>${fieldSvg(state.lineup,true)}<div class="muted" style="margin-top:8px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
-  h += `<div class="card" id="planCard"><h2>Game plan</h2><div class="muted">Line up the changes you expect to make, then tap Make change during the game.</div>`;
-  planItems().forEach(x=>{
-    h += `<div class="plan"><div class="name">${x.ok
-      ? `<b>${plabel(x.o)}</b> ➜ <b>${plabel(x.n)}</b> <span class="muted">at ${esc(x.o.pos||'—')}</span>`
-      : `<span class="muted">This change is no longer possible</span>`}
-      ${x.it.note?`<div class="muted">${esc(x.it.note)}</div>`:''}</div>
-      ${x.ok?`<button class="b sm" data-act="planmake" data-pid="${x.it.id}">Make change</button>`:''}
-      <button class="b alt sm" data-act="plandel" data-pid="${x.it.id}">✕</button></div>`;
-  });
-  h += `<div class="bar"><button class="b alt sm" data-act="planadd">+ Plan a change</button></div></div>`;
   if(extras.length){
-    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${plabel(p)}</b></div><span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${p.pos}</span></div>`).join('')}</div>`;
+    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b></div><span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${p.pos}</span></div>`).join('')}</div>`;
   }
   return h;
 }
 
 function renderBench(){
   let h = `<div class="card"><h2>Bench (${state.bench.length})</h2>`;
-  if(!state.bench.length) h += `<div class="empty">No one on the bench. Use “To bench” on the Lineup tab, or add a player to the bench on the Add tab.</div>`;
+  if(!state.bench.length) h += `<div class="empty">No one on the bench. Use "To bench" on the Lineup tab, or add a player to the bench on the Add tab.</div>`;
   state.bench.forEach(p=>{
-    h += `<div class="pitem"><div class="prow">
-      <div class="name"><input value="${esc(p.name)}" data-renamebench="${p.id}" aria-label="Player name"><div class="jn">#<input value="${esc(p.num||'')}" data-bnum="${p.id}" inputmode="numeric" maxlength="3" placeholder="No." aria-label="Jersey number"></div></div>
-      <button class="b sm" data-act="subin" data-id="${p.id}">Sub in</button></div>
-      <div class="acts" style="margin-left:0"><button class="b alt sm" data-act="posopen" data-id="${p.id}" data-kind="bench">Plays: ${esc(posLabel(p))}</button><button class="b alt sm" data-act="removebench" data-id="${p.id}">Remove</button></div>
+    h += `<div class="row">
+      <div class="name"><input value="${esc(p.name)}" data-renamebench="${p.id}" aria-label="Player name"></div>
+      <button class="b sm" data-act="subin" data-id="${p.id}">Sub in</button>
+      <button class="b alt sm" data-act="removebench" data-id="${p.id}">Remove</button>
     </div>`;
   });
   return h+`</div>`;
@@ -948,7 +723,6 @@ function renderAdd(){
   <div class="card"><h2>Add one player</h2>
     <div class="row" style="border:0">
       <input type="text" id="newName" placeholder="Name" style="flex:1;min-width:0">
-      <input type="text" id="newNum" placeholder="#" inputmode="numeric" maxlength="3" style="width:58px">
       <select id="newPos">${posOptions('')}</select>
     </div>
     <div class="bar">
@@ -957,12 +731,12 @@ function renderAdd(){
     </div>
   </div>
   <div class="card"><h2>Type or scan a list</h2>
-    <p class="muted">Scan or paste a message that has the starting field (<b>P – Alex</b>) and/or the batting order (<b>1. Alex #12</b>). It matches them up and ignores any other text. Jersey numbers are optional. Bench players can go under a <b>Bench</b> heading.</p>
-    <textarea id="importBox" placeholder="STARTING FIELD&#10;P - Alex&#10;C - Sam&#10;&#10;BATTING ORDER&#10;1. Alex #12&#10;2. Sam #7">${esc(importText)}</textarea>
+    <p class="muted">Scan or paste a message that has the starting field (<b>P – Nikau</b>) and/or the batting order (<b>1. Nikau</b>). It matches them up and ignores any other text. Bench players can go under a <b>Bench</b> heading.</p>
+    <textarea id="importBox" placeholder="STARTING FIELD&#10;P - Nikau&#10;C - Jake&#10;&#10;BATTING ORDER&#10;1. Nikau&#10;2. Jake">${esc(importText)}</textarea>
     <div class="bar">
       <button class="b" data-act="import">Add these players</button>
       <button class="b alt" data-act="importreplacecheck">Replace lineup</button>
-      <label class="b alt" id="scanLbl" style="display:inline-block">📷 Scan photo
+      <label class="b alt" style="display:inline-block">📷 Scan photo
         <input type="file" id="photo" accept="image/*" class="hidden">
       </label>
     </div>
@@ -970,47 +744,19 @@ function renderAdd(){
   </div>`;
 }
 
-function fmtResult(x){
-  if(!x || !x.result || !x.score || x.score.length<2) return '';
-  const k = {win:'W', loss:'L', draw:'D'}[x.result];
-  return k ? k+' '+x.score[0]+'–'+x.score[1] : '';
-}
-function gameCard(g){
-  const done = g.date < todayISO();
-  return `<div class="gcard"><div class="gtop"><div><div class="gdate">${esc(fmtGameDate(g))}${g.ha==='H'?' · Home':g.ha==='A'?' · Away':''}</div>
-    <div class="gopp">vs ${esc(g.opp||'TBC')}</div>${g.venue?`<div class="muted">${esc(g.venue)}</div>`:''}</div>
-    ${g.result?`<div class="gres">${esc(g.result)}</div>`:''}</div>
-    <div class="tags"><span class="tag ${g.lineup?'on':''}">${g.lineup?'Lineup set':'No lineup yet'}</span></div>
-    <div class="acts" style="margin-left:0"><button class="b sm" data-act="gamelineup" data-gid="${g.id}">Lineup</button><button class="b alt sm" data-act="gamesend" data-gid="${g.id}">Send</button><button class="b alt sm" data-act="gameedit" data-gid="${g.id}">${done?'Result / edit':'Edit'}</button></div></div>`;
-}
-function renderGames(){
-  const t = state, td = todayISO();
-  const games = t.games.slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-  const up = games.filter(g=>g.date>=td), past = games.filter(g=>g.date<td).reverse();
-  const rb = t.rb;
-  let h = `<div class="card"><h2>Games</h2>`;
-  if(rb && rb.team){
-    const st = rb.standing;
-    h += `<div class="muted">Linked to <b>${esc(rb.name||('team '+rb.team))}</b> on That Rosedale Bounce${st&&st.place?` · ${esc(st.place)}${st.points?' · '+esc(st.points)+' pts':''}`:''}${rb.synced?' · synced '+esc(new Date(rb.synced).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):''}</div>
-      <div class="bar"><button class="b" data-act="rbsync">${syncing?'Syncing…':'Sync now'}</button><button class="b alt" data-act="rbopen">Change link</button><button class="b alt" data-act="gameadd">+ Add game</button></div>`;
-  } else {
-    h += `<div class="muted">Link your team on That Rosedale Bounce and Pinch keeps your fixtures and results up to date. Or add games by hand.</div>
-      <div class="bar"><button class="b" data-act="rbopen">Link my team</button><button class="b alt" data-act="gameadd">+ Add game</button></div>`;
-  }
-  h += `<div class="bar"><button class="b alt sm" data-act="drawopen">Import draw text instead</button></div></div>`;
-  if(up.length) h += `<div class="card"><h2>Upcoming</h2>${up.map(gameCard).join('')}</div>`;
-  if(past.length) h += `<div class="card"><h2>Played</h2>${past.map(gameCard).join('')}</div>`;
-  if(!games.length) h += `<div class="card"><div class="empty">No games yet. Link your team, add a game, or import the draw.</div></div>`;
-  h += `<div class="card"><h2>Saved lineups</h2>
-    <div class="row" style="border:0"><input type="text" id="listName" placeholder="e.g. Practice lineup" style="flex:1;min-width:0"><button class="b" data-act="savelist">Save</button></div>
-    <p class="muted" style="margin:0 0 6px">Saves a copy of the current batting order, positions and bench.</p>`;
-  if(!t.lists.length) h += `<div class="empty">No saved lineups yet.</div>`;
-  t.lists.forEach(l=>{
+function renderLists(){
+  let h = `<div class="card"><h2>Save current lineup</h2>
+    <div class="row" style="border:0"><input type="text" id="listName" placeholder="e.g. vs Metro Marvel" style="flex:1;min-width:0"><button class="b" data-act="savelist">Save</button></div>
+    <p class="muted" style="margin-bottom:0">Saves a copy of the batting order, positions and bench for ${esc(state.name)}.</p></div>`;
+  h += `<div class="card"><h2>Saved lists (${state.lists.length})</h2>`;
+  if(!state.lists.length) h += `<div class="empty">No saved lists yet.</div>`;
+  state.lists.forEach(l=>{
     h += `<div class="pitem"><div class="name"><b>${esc(l.name)}</b><div class="muted">${l.lineup.length} batting, ${l.bench.length} bench · ${esc(fmtDate(l.saved))}</div></div>
       <div class="acts" style="margin-left:0">
       <button class="b sm" data-act="loadlist" data-lid="${l.id}">Load</button>
       <button class="b alt sm" data-act="sendlist" data-lid="${l.id}">Send</button>
-      <button class="b alt sm" data-act="dellist" data-lid="${l.id}">Delete</button></div></div>`;
+      <button class="b alt sm" data-act="dellist" data-lid="${l.id}">Delete</button></div>
+    </div>`;
   });
   return h+`</div>`;
 }
@@ -1026,27 +772,17 @@ function confirmModal(title, text, yesAct, yesLabel, extraAttrs){
     <button class="b alt" data-act="closemodal">Cancel</button></div>`);
 }
 
-/* position guard */
-function guard(checks, go){
-  const bad = checks.filter(c=>c.pos && !eligible(c.p,c.pos));
-  if(!bad.length){ go(); return; }
-  pendingGuard = go; pendingAllow = bad;
-  modal(`<h3>Check this position</h3>
-    <p>${bad.map(c=>`<b>${esc(c.p.name)}</b> isn’t set up to play <b>${esc(c.pos)}</b>.`).join(' ')}</p>
-    <p class="muted">You can still put them there, or add the position to what they can play.</p>
-    <div class="bar"><button class="b" data-act="guardok">Assign anyway</button><button class="b alt" data-act="guardallow">Assign and allow it</button><button class="b alt" data-act="guardcancel">Cancel</button></div>`, true);
-}
-function posPlayer(){
-  return posTarget && (posTarget.kind==='bench' ? state.bench[findBench(posTarget.id)] : state.lineup[findLineup(posTarget.id)]);
-}
-function openPos(still){
-  const p = posPlayer();
-  if(!p) return;
-  const can = p.can||[], any = !can.length;
-  modal(`<h3>${esc(p.name)}: positions</h3>
-    <p class="muted">Pick every position ${esc(p.name)} can play, or choose Any position. You’ll get a warning if you put them somewhere else.</p>
-    <div class="chips"><button class="chip ${any?'on':''}" data-act="posany">Any position</button>${POS.map(x=>`<button class="chip ${!any&&can.indexOf(x)>=0?'on':''}" data-act="poschip" data-p="${x}">${x}</button>`).join('')}</div>
-    <div class="bar"><button class="b" data-act="closemodal">Done</button></div>`, still);
+/* onboarding */
+function openOnboarding(){ onbStep = 0; renderOnboarding(); }
+function renderOnboarding(){
+  const s = ONB[onbStep], last = onbStep===ONB.length-1;
+  $('modalRoot').innerHTML = `<div class="sheet-bg still"><div class="sheet onb"><div class="grab"></div>
+    <div class="big">${s.e}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p>
+    <div class="dots">${ONB.map((x,i)=>`<span class="${i===onbStep?'on':''}"></span>`).join('')}</div>
+    <div class="bar center">
+      ${onbStep>0?'<button class="b alt" data-act="onbback">Back</button>':'<button class="b alt" data-act="onbdone">Skip</button>'}
+      <button class="b" data-act="${last?'onbdone':'onbnext'}">${last?'Let’s go':'Next'}</button>
+    </div></div></div>`;
 }
 
 function openSubOut(id){
@@ -1057,10 +793,9 @@ function openSubOut(id){
       <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
     return;
   }
-  const list = state.bench.slice().sort((a,b)=>(eligible(b,p.pos)?1:0)-(eligible(a,p.pos)?1:0));
-  modal(`<h3>Replace ${plabel(p)} (${p.pos||'no pos'})</h3>
-    <p class="muted">Pick who comes in. They take the batting spot and position. Players who can play ${esc(p.pos||'there')} are listed first.</p>
-    ${list.map(b=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${plabel(b)}</span><span>${p.pos?(eligible(b,p.pos)?'✓ Sub in':'⚠ Sub in'):'Sub in'}</span></button>`).join('')}
+  modal(`<h3>Replace ${esc(p.name)} (${p.pos||'no pos'})</h3>
+    <p class="muted">Pick who comes in. They take the batting spot and position.</p>
+    ${state.bench.map(b=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${esc(b.name)}</span><span>Sub in</span></button>`).join('')}
     <div class="bar"><button class="b alt" data-act="closemodal">Cancel</button></div>`);
 }
 function openSubIn(id){
@@ -1070,45 +805,30 @@ function openSubIn(id){
     modal(`<h3>Sub in ${esc(b.name)}</h3><p>No players in the lineup to replace.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
     return;
   }
-  modal(`<h3>Sub in ${plabel(b)}</h3>
+  modal(`<h3>Sub in ${esc(b.name)}</h3>
     <p class="muted">Pick who they replace.</p>
-    ${state.lineup.map((p,i)=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${i+1}. ${plabel(p)}</span><span>${p.pos?(eligible(b,p.pos)?'✓ ':'⚠ ')+p.pos:'—'}</span></button>`).join('')}
+    ${state.lineup.map((p,i)=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${i+1}. ${esc(p.name)}</span><span>${p.pos||'—'}</span></button>`).join('')}
     <div class="bar"><button class="b alt" data-act="closemodal">Cancel</button></div>`);
 }
-function doSub(outId, inId, done){
+function doSub(outId, inId){
   const i = findLineup(outId), j = findBench(inId);
   if(i<0||j<0) return;
   const out = state.lineup[i], inn = state.bench[j];
-  guard([{p:inn,pos:out.pos}], ()=>{
-    state.lineup[i] = {id:inn.id, name:inn.name, num:inn.num||'', can:inn.can||[], pos:out.pos};
-    state.bench[j] = {id:out.id, name:out.name, num:out.num||'', can:out.can||[]};
-    animIds = new Map([[inn.id,'subin']]);
-    if(done) done();
-    save(); closeModal(); render();
-  });
-}
-function openPlan(){
-  if(!state.lineup.length || !state.bench.length){
-    modal(`<h3>Plan a change</h3><p>You need players in the lineup and on the bench to plan a change.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
-    return;
-  }
-  modal(`<h3>Plan a change</h3>
-    <div class="muted" style="margin:8px 0 4px">Who comes out</div>
-    <select id="planOut" style="width:100%">${state.lineup.map(p=>`<option value="${p.id}">${esc(nameNum(p))} (${esc(p.pos||'no pos')})</option>`).join('')}</select>
-    <div class="muted" style="margin:12px 0 4px">Who comes in</div>
-    <select id="planIn" style="width:100%">${state.bench.map(p=>`<option value="${p.id}">${esc(nameNum(p))}</option>`).join('')}</select>
-    <input type="text" id="planNote" placeholder="Note, e.g. 3rd inning" style="width:100%;margin-top:12px">
-    <div class="bar"><button class="b" data-act="plansave">Save plan</button><button class="b alt" data-act="closemodal">Cancel</button></div>`);
+  state.lineup[i] = {id:inn.id, name:inn.name, pos:out.pos};
+  state.bench[j] = {id:out.id, name:out.name};
+  animIds = new Set([inn.id]);
+  save(); closeModal(); render();
 }
 
 /* ---------- teams / style / join / account ---------- */
 function openTeams(){
-  const leave = mode==='cloud' && !isOwner(state);
+  const owner = isOwner(state);
+  const leave = mode==='cloud' && !owner;
   modal(`<h3>Your teams</h3>
     ${db.order.map(id=>{ const t=db.teams[id]; return `<button class="b ${id===db.current?'':'alt'} pick" data-act="pickteam" data-id="${id}"><span>${esc(t.emoji)} ${esc(t.name)}${t.collaborative?' 👥':''}</span><span>${id===db.current?'✓':''}</span></button>`; }).join('')}
     <div class="bar"><button class="b" data-act="newteam">+ New team</button>${mode==='cloud'?'<button class="b alt" data-act="joinopen">Join with code</button>':''}</div>
     <div class="muted" style="margin:16px 0 0">This team</div>
-    <div class="bar" style="margin-top:6px"><button class="b alt sm" data-act="styleteam">Team style</button><button class="b alt sm" data-act="renameteam">Rename</button><button class="b alt sm" data-act="reset">Reset lineup</button><button class="b alt sm" data-act="delteamask">${leave?'Leave team':'Delete'}</button></div>
+    <div class="bar" style="margin-top:6px"><button class="b alt sm" data-act="styleteam">Team style</button><button class="b alt sm" data-act="renameteam">Rename</button><button class="b alt sm" data-act="delteamask">${leave?'Leave team':'Delete'}</button></div>
     <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
 }
 function openNewTeam(still){
@@ -1152,13 +872,13 @@ function openAccount(still){
   const cur = curTheme();
   const themeBlock = `<div class="muted" style="margin-bottom:6px">Appearance</div>
     <div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(x=>`<button class="${cur===x[0]?'on':''}" data-act="theme" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>
-    <div class="bar"><button class="b alt sm" data-act="tourstart">Take the tour</button><button class="b alt sm" data-act="policy">Privacy policy</button></div>`;
-  const foot = `<div class="muted" style="margin-top:14px">Pinch · Built by Wilbur Congalton</div>`;
+    <div class="bar"><button class="b alt sm" data-act="onbopen">How it works</button></div>`;
+  const foot = `<div class="muted" style="margin-top:14px">Built by Wilbur Congalton</div>`;
   if(mode==='cloud' && user){
     modal(`<h3>Account</h3><p>Signed in as <b>${esc(user.email||user.displayName||'your account')}</b>.</p>
       <p class="muted">Your teams are saved to your account. Sign in on another device and your teams will load there too.</p>
       ${themeBlock}${foot}
-      <div class="bar"><button class="b red" data-act="signout">Sign out</button><button class="b alt" data-act="deleteask">Delete my account</button><button class="b alt" data-act="closemodal">Close</button></div>`, still);
+      <div class="bar"><button class="b red" data-act="signout">Sign out</button><button class="b alt" data-act="closemodal">Close</button></div>`, still);
   } else {
     modal(`<h3>This device only</h3>
       <p class="muted">Your teams are saved on this phone only.${CLOUD_ON?' Sign in to save them to an account and use them on any device.':' Account sign-in has not been set up yet.'}</p>
@@ -1167,275 +887,14 @@ function openAccount(still){
   }
 }
 
-/* ---------- games, Rosedale Bounce, draw import ---------- */
-function openRb(msg){
-  const rb = state.rb;
-  modal(`<h3>Link your team</h3>
-    <p class="muted">Open your team on <a class="linkbtn" href="${RB_SITE}" target="_blank" rel="noopener">That Rosedale Bounce</a>, copy the page address and paste it here. Pinch will bring in your fixtures and results.</p>
-    <input type="text" id="rbLink" value="${esc(rb&&rb.team?RB_SITE+'/seasons/'+(rb.season||'2026')+'/teams/'+rb.team:'')}" placeholder="https://that-rosedale-bounce.netlify.app/seasons/2026/teams/…" style="width:100%">
-    <div class="muted" id="rbMsg" style="margin-top:8px;min-height:18px">${esc(msg||'')}</div>
-    <div class="bar"><button class="b" data-act="rbsave">Link and sync</button>${rb?'<button class="b alt" data-act="rbunlink">Unlink</button>':''}<button class="b alt" data-act="closemodal">Cancel</button></div>`, true);
-}
-function parseRbLink(s){
-  s = String(s).trim();
-  let m = s.match(/seasons\/(\d{4})\/teams\/(\d+)/);
-  if(m) return {season:m[1], team:m[2]};
-  if(/^\d{4,9}$/.test(s)) return {season:'2026', team:s};
-  return null;
-}
-async function syncRB(silent){
-  const rb = state.rb;
-  if(!rb || !rb.team || syncing) return;
-  syncing = true;
-  if(!silent){ toast('Syncing games…'); }
-  try{
-    const r = await fetch('/api/rosedale?team='+encodeURIComponent(rb.team)+'&season='+encodeURIComponent(rb.season||'2026'));
-    let data = null;
-    try{ data = await r.json(); }catch(e){ throw new Error('Sync is only available on the Netlify version of Pinch'); }
-    if(!r.ok || !data.ok) throw new Error((data && data.error) || ('Error '+r.status));
-    let added = 0, updated = 0;
-    (data.games||[]).forEach(x=>{
-      if(x.bye || !x.date) return;
-      const res = fmtResult(x);
-      const g = state.games.find(y=>y.mid && y.mid===x.mid);
-      if(g){
-        g.date = x.date; if(x.time) g.time = x.time; g.opp = x.opp||g.opp; if(x.venue) g.venue = x.venue; if(x.ha) g.ha = x.ha; if(res) g.result = res;
-        updated++;
-      } else {
-        state.games.push({id:uid(), mid:x.mid, date:x.date, time:x.time||'', opp:x.opp||'', venue:x.venue||'', ha:x.ha||'', result:res, lineup:null, bench:[]});
-        added++;
-      }
-    });
-    rb.synced = Date.now(); rb.standing = data.standing||null;
-    if(data.team && data.team.name) rb.name = data.team.name;
-    save();
-    if(!silent) toast(added||updated ? `Synced: ${added} new, ${updated} updated` : 'Already up to date');
-  }catch(e){
-    if(!silent) toast('Could not sync: '+e.message);
-  }finally{
-    syncing = false; if(view==='app' && !homeOpen && tab==='games' && !typing()) render();
-  }
-}
-function maybeSync(){
-  const rb = state && state.rb;
-  if(rb && rb.team && (!rb.synced || Date.now()-rb.synced>3600000)) syncRB(true);
-}
-function openNh(){
-  modal(`<h3>Draw import</h3><p class="muted">Type your team’s name exactly as it appears on the draw. Pinch uses it to pick out your games when you import draw text.</p>
-    <input type="text" id="nhTeam" value="${esc(state.nh.team||'')}" placeholder="Team name on the draw" style="width:100%">
-    <div class="bar"><button class="b" data-act="nhsave">Save</button><button class="b alt" data-act="closemodal">Cancel</button></div>`, true);
-}
-function openGameForm(gid){
-  gameEditId = gid||null;
-  const g = gid ? state.games.find(x=>x.id===gid) : null;
-  modal(`<h3>${g?'Edit game':'Add game'}</h3>
-    <div class="muted" style="margin:6px 0 4px">Date</div><input type="date" id="gDate" value="${esc(g?g.date:todayISO())}" style="width:100%">
-    <div class="muted" style="margin:10px 0 4px">Time (optional)</div><input type="time" id="gTime" value="${esc(g?g.time||'':'')}" style="width:100%">
-    <input type="text" id="gOpp" value="${esc(g?g.opp||'':'')}" placeholder="Opponent" style="width:100%;margin-top:10px">
-    <input type="text" id="gVenue" value="${esc(g?g.venue||'':'')}" placeholder="Field or venue (optional)" style="width:100%;margin-top:8px">
-    <input type="text" id="gRes" value="${esc(g?g.result||'':'')}" placeholder="Result, e.g. W 12–5" style="width:100%;margin-top:8px">
-    <div class="bar"><button class="b" data-act="gamesave">Save</button>${g?'<button class="b alt" data-act="gamedelask">Delete</button>':''}<button class="b alt" data-act="closemodal">Cancel</button></div>`, true);
-}
-function findPrevGame(g){
-  const o = (g.opp||'').trim().toLowerCase(); if(!o) return null;
-  const c = state.games.filter(x=>x.id!==g.id && x.lineup && (x.opp||'').trim().toLowerCase()===o && x.date<g.date).sort((a,b)=>b.date.localeCompare(a.date));
-  return c[0]||null;
-}
-function openGameLineup(gid){
-  const g = state.games.find(x=>x.id===gid); if(!g) return;
-  const prev = findPrevGame(g);
-  modal(`<h3>Lineup for ${esc(g.opp||'this game')}</h3><p class="muted">${esc(fmtGameDate(g))}</p>
-    <button class="b pick" data-act="gameset" data-gid="${g.id}"><span>Use the current lineup</span><span>${state.lineup.length} players</span></button>
-    ${prev?`<button class="b alt pick" data-act="gamecopy" data-gid="${g.id}" data-from="${prev.id}"><span>Copy from last time vs ${esc(prev.opp)}</span><span>${esc(fmtDate(new Date(prev.date+'T12:00:00').getTime()))}</span></button>`:''}
-    ${g.lineup?`<button class="b alt pick" data-act="gameload" data-gid="${g.id}"><span>Load this game’s lineup into the field</span><span>›</span></button><button class="b alt pick" data-act="gameclear" data-gid="${g.id}"><span>Clear this game’s lineup</span><span>✕</span></button>`:''}
-    <div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
-}
-function openDraw(still){
-  modal(`<h3>Import draw text</h3>
-    <p class="muted">Copy the draw from your association’s website, or screenshot it, and paste or scan it here. Pinch keeps only the games for your team.</p>
-    <input type="text" id="drawTeam" value="${esc(drawTeamName||state.nh.team||'')}" placeholder="Your team name as shown on the draw" style="width:100%;margin-bottom:8px">
-    <textarea id="drawBox" placeholder="Sat 5 Dec  9:00am  Field 3  Lakeside Lions v Harbour Hawks">${esc(drawText)}</textarea>
-    <div class="bar"><button class="b" data-act="drawgo">Add games</button><label class="b alt" style="display:inline-block">📷 Scan screenshot<input type="file" id="drawPhoto" accept="image/*" class="hidden"></label><button class="b alt" data-act="closemodal">Cancel</button></div>
-    <div class="muted" id="drawMsg" style="margin-top:8px">${esc(drawStatus)}</div>`, still);
-}
-const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
-function guessYear(m,d){
-  const now = new Date(); let y = now.getFullYear();
-  const dt = new Date(y,m,d);
-  if((now-dt)/864e5 > 150) y++; else if((dt-now)/864e5 > 215) y--;
-  return y;
-}
-function isoDate(y,m,d){ return y+'-'+pad(m+1)+'-'+pad(d); }
-function parseTimeTok(line){
-  let m = line.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i);
-  if(m){ let h = (+m[1])%12; if(/pm/i.test(m[3])) h += 12; return {t:pad(h)+':'+(m[2]||'00'), rest:line.replace(m[0],' ')}; }
-  m = line.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
-  if(m) return {t:pad(+m[1])+':'+m[2], rest:line.replace(m[0],' ')};
-  return null;
-}
-function parseDateTok(line){
-  let m = line.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(\d{4}))?/i);
-  if(m){ const mo = MONTHS[m[2].toLowerCase()], d = +m[1]; const y = m[3] ? +m[3] : guessYear(mo,d); return {iso:isoDate(y,mo,d), rest:line.replace(m[0],' ')}; }
-  m = line.match(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?\b/);
-  if(m){
-    const d = +m[1], mo = +m[2]-1;
-    if(mo>=0 && mo<12 && d>=1 && d<=31){ let y = m[3] ? +m[3] : guessYear(mo,d); if(y<100) y += 2000; return {iso:isoDate(y,mo,d), rest:line.replace(m[0],' ')}; }
-  }
-  return null;
-}
-function splitVenue(s){
-  const m = s.match(/\b(?:field|diamond|dia|ground|pitch|court)\s*[A-Za-z0-9]+\b/i);
-  return m ? {v:m[0], rest:s.replace(m[0],' ')} : {v:'', rest:s};
-}
-function parseDraw(text, my){
-  const out = []; let skipped = 0, curDate = null, curTime = null;
-  const mine = my.trim().toLowerCase();
-  const re = new RegExp(escapeRe(my.trim()),'i');
-  String(text).split(/\r?\n/).forEach(raw=>{
-    let line = raw.replace(/\s+/g,' ').trim(); if(!line) return;
-    let time = null, date = null;
-    const tm = parseTimeTok(line); if(tm){ time = tm.t; line = tm.rest; }
-    const dm = parseDateTok(line); if(dm){ date = dm.iso; line = dm.rest; }
-    line = line.replace(/\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\b/ig,' ').replace(/\b(rd|round)\s*\d+\b/ig,' ').replace(/\s+/g,' ').trim();
-    const parts = line.split(/\s+(?:v|vs\.?|versus)\s+/i);
-    if(parts.length<2){ if(date) curDate = date; if(time) curTime = time; return; }
-    if(date) curDate = date;
-    const a = parts[0], b = parts[1];
-    let opp = '', venue = '';
-    if(mine && a.toLowerCase().indexOf(mine)>=0){ venue = a.replace(re,' '); opp = b; }
-    else if(mine && b.toLowerCase().indexOf(mine)>=0){ venue = b.replace(re,' '); opp = a; }
-    else return;
-    const useDate = date || curDate;
-    if(!useDate){ skipped++; return; }
-    const a1 = splitVenue(venue), b1 = splitVenue(opp);
-    venue = (a1.v || b1.v || a1.rest).replace(/[^\w ]/g,' ').replace(/\s+/g,' ').trim();
-    opp = b1.rest.replace(/[^A-Za-z0-9&'’ \-]/g,' ').replace(/\s+/g,' ').trim();
-    out.push({id:uid(), date:useDate, time:time||curTime||'', opp:opp, venue:venue, result:'', lineup:null, bench:[]});
-  });
-  return {games:out, skipped:skipped};
-}
-
-/* ---------- picture of the lineup ---------- */
-function shade(hex,f){
-  const n = parseInt(hex.slice(1),16);
-  return `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`;
-}
-function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
-function fitText(c,s,maxW){
-  s = String(s);
-  if(c.measureText(s).width<=maxW) return s;
-  while(s.length>1 && c.measureText(s+'…').width>maxW) s = s.slice(0,-1);
-  return s+'…';
-}
-function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('could not draw the field')); i.src=src; }); }
-function drawLogo(c,x,y,s){
-  const k = s/64;
-  c.save(); c.translate(x,y); c.scale(k,k);
-  const g = c.createLinearGradient(0,0,0,64); g.addColorStop(0,'#3a9a40'); g.addColorStop(1,'#1b5e20');
-  c.fillStyle = g; rr(c,0,0,64,64,15); c.fill();
-  c.save(); c.translate(32,32); c.rotate(Math.PI/4); c.fillStyle = '#fff'; rr(c,-17,-17,34,34,7); c.fill(); c.restore();
-  c.fillStyle = '#1b5e20'; c.fill(new Path2D('M23.5 21H32.5a8 8 0 0 1 0 16H28.5V43H23.5ZM28.5 26H32.5a3 3 0 0 1 0 6H28.5Z'),'evenodd');
-  c.fillStyle = '#fbbf24'; c.strokeStyle = '#d97706'; c.lineWidth = 1; c.beginPath(); c.arc(50,14,5.5,0,Math.PI*2); c.fill(); c.stroke();
-  c.restore();
-}
-function cardBox(c,x,y,w,h){ c.fillStyle = '#fff'; rr(c,x,y,w,h,28); c.fill(); c.strokeStyle = '#e2e8e3'; c.lineWidth = 2; c.stroke(); }
-async function makeLineupImage(p){
-  const color = p.color||DEF_COLOR, W = 1080, P = 48, CW = W-P*2;
-  const L = p.lineup||[], B = p.bench||[];
-  const svg = fieldSvg(L,false).replace('class="fld"','xmlns="http://www.w3.org/2000/svg" width="720" height="810"').replace(/var\(--brand\)/g,color);
-  const url = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
-  let fimg; try{ fimg = await loadImg(url); } finally { URL.revokeObjectURL(url); }
-  const bannerH = 170, fieldH = 30+56+810+30, batH = 56+Math.max(1,L.length)*76+40, benchH = B.length ? 56+B.length*64+40 : 0, footH = 100;
-  const H = P+bannerH+24+fieldH+24+batH+(benchH?24+benchH:0)+24+footH;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const c = cv.getContext('2d');
-  c.fillStyle = '#f4f6f4'; c.fillRect(0,0,W,H);
-  const stamp = new Date().toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
-  let y = P;
-  const g = c.createLinearGradient(P,y,P+CW,y+bannerH); g.addColorStop(0,color); g.addColorStop(1,shade(color,.62));
-  c.fillStyle = g; rr(c,P,y,CW,bannerH,36); c.fill();
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(P+95,y+85,58,0,Math.PI*2); c.fill();
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
-  c.font = '64px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif';
-  c.fillText(p.emoji||DEF_EMOJI,P+95,y+89);
-  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff';
-  c.font = '800 52px system-ui,sans-serif';
-  c.fillText(fitText(c,p.name||'Team',CW-210),P+180,y+80);
-  c.font = '600 28px system-ui,sans-serif'; c.fillStyle = 'rgba(255,255,255,.88)';
-  c.fillText(fitText(c,'Lineup'+(p.title?' · '+p.title:'')+' · updated '+stamp,CW-210),P+180,y+124);
-  y += bannerH+24;
-  cardBox(c,P,y,CW,fieldH);
-  c.fillStyle = '#16211a'; c.font = '800 36px system-ui,sans-serif'; c.fillText('Field',P+30,y+58);
-  c.drawImage(fimg,P+(CW-720)/2,y+86,720,810);
-  y += fieldH+24;
-  cardBox(c,P,y,CW,batH);
-  c.fillStyle = '#16211a'; c.font = '800 36px system-ui,sans-serif'; c.fillText('Batting order',P+30,y+58);
-  if(!L.length){ c.fillStyle = '#66756b'; c.font = '600 30px system-ui,sans-serif'; c.fillText('No players',P+30,y+110); }
-  L.forEach((pl,i)=>{
-    const ry = y+56+i*76;
-    c.fillStyle = color; c.beginPath(); c.arc(P+60,ry+36,26,0,Math.PI*2); c.fill();
-    c.fillStyle = '#fff'; c.font = '800 28px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(String(i+1),P+60,ry+37);
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = '#16211a'; c.font = '700 34px system-ui,sans-serif';
-    const nm = fitText(c,pl.name,CW-330);
-    c.fillText(nm,P+108,ry+47);
-    if(pl.num){ const w = c.measureText(nm).width; c.fillStyle = '#66756b'; c.font = '600 30px system-ui,sans-serif'; c.fillText(' #'+pl.num,P+108+w,ry+47); }
-    if(pl.pos){
-      c.fillStyle = posColor(pl.pos); rr(c,P+CW-150,ry+12,112,48,24); c.fill();
-      c.fillStyle = '#fff'; c.font = '800 26px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(pl.pos,P+CW-94,ry+37); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    }
-    if(i<L.length-1){ c.strokeStyle = '#e2e8e3'; c.lineWidth = 2; c.beginPath(); c.moveTo(P+30,ry+76); c.lineTo(P+CW-30,ry+76); c.stroke(); }
-  });
-  y += batH+24;
-  if(B.length){
-    cardBox(c,P,y,CW,benchH);
-    c.fillStyle = '#16211a'; c.font = '800 36px system-ui,sans-serif'; c.fillText('Bench',P+30,y+58);
-    B.forEach((pl,i)=>{
-      const ry = y+56+i*64;
-      c.fillStyle = '#16211a'; c.font = '700 32px system-ui,sans-serif';
-      const nm = fitText(c,pl.name,CW-160);
-      c.fillText(nm,P+30,ry+42);
-      if(pl.num){ const w = c.measureText(nm).width; c.fillStyle = '#66756b'; c.font = '600 28px system-ui,sans-serif'; c.fillText(' #'+pl.num,P+30+w,ry+42); }
-    });
-    y += benchH+24;
-  }
-  drawLogo(c,W/2-150,y+22,56);
-  c.fillStyle = '#66756b'; c.font = '700 28px system-ui,sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.fillText('Made with Pinch',W/2-82,y+60);
-  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('could not make the picture')),'image/png'));
-}
-async function lineupImageAction(save){
-  if(!sendPayload) return;
-  toast('Making the picture…');
-  try{
-    const blob = await makeLineupImage(sendPayload);
-    const base = ((sendPayload.name||'team')+(sendPayload.title?' '+sendPayload.title:'')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-') || 'lineup';
-    const file = new File([blob], base+'-lineup.png', {type:'image/png'});
-    if(!save && navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file], title:(sendPayload.name||'Team')+' lineup'}); }
-      catch(err){ if(err && err.name!=='AbortError') toast('Could not share the picture'); }
-    } else {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = file.name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-      toast('Picture saved. Check your Downloads or Photos.');
-    }
-  }catch(err){ toast('Could not make the picture: '+err.message); }
-}
-
 /* ---------- send ---------- */
 function shareUrl(){ return location.origin+location.pathname+'?share='+state.shareId; }
 function openSend(payload){
   sendPayload = payload;
   const text = buildText(payload);
   const subj = payload.name+(payload.title?' - '+payload.title:'')+' lineup';
-  let h = `<h3>Send team list</h3>
-    <div class="bar" style="margin-top:0"><button class="b" data-act="imgshare">📷 Share as picture</button><button class="b alt" data-act="imgsave">Save picture</button></div>
-    <div class="muted" style="margin-top:6px">The picture looks like your live link page. “Save picture” puts it in your Downloads or Photos.</div>
-    <pre style="margin-top:12px">${esc(text)}</pre><div class="bar">`;
-  if(navigator.share) h += `<button class="b alt" data-act="sendshare">Share text</button>`;
+  let h = `<h3>Send team list</h3><pre>${esc(text)}</pre><div class="bar">`;
+  if(navigator.share) h += `<button class="b" data-act="sendshare">Share…</button>`;
   h += `<button class="b alt" data-act="sendcopy">Copy text</button>
     <a class="b alt" href="mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}">Email</a>
     <a class="b alt" href="sms:?&body=${encodeURIComponent(text)}">Text</a></div>`;
@@ -1468,12 +927,11 @@ async function copyText(txt, okMsg){
 function swapPositions(aId, bId){
   const i = findLineup(aId), j = findLineup(bId);
   if(i<0||j<0) return;
-  const a = state.lineup[i], b = state.lineup[j];
-  guard([{p:a,pos:b.pos},{p:b,pos:a.pos}], ()=>{
-    const tmp = a.pos; a.pos = b.pos; b.pos = tmp;
-    animIds = new Map([[aId,'pop'],[bId,'pop']]);
-    swapFrom = null; save(); closeModal(); render();
-  });
+  const tmp = state.lineup[i].pos;
+  state.lineup[i].pos = state.lineup[j].pos;
+  state.lineup[j].pos = tmp;
+  animIds = new Set([aId,bId]);
+  swapFrom = null; save(); render();
 }
 function fieldTap(id){
   if(swapFrom){
@@ -1547,9 +1005,7 @@ function parseSmart(text){
   const lines = String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   let section = '';
   const field = [], bat = [], bench = [], loose = [];
-  lines.forEach(raw=>{
-    let jn = '';
-    const line = raw.replace(/#\s*(\d{1,3})\b/,(m,d)=>{ jn = d; return ' '; }).trim();
+  lines.forEach(line=>{
     const h = headerType(line);
     if(h){ section = h; return; }
     const fm = line.match(FIELD_RE);
@@ -1559,22 +1015,22 @@ function parseSmart(text){
     const bm = line.match(BAT_RE);
     let batEntry = null;
     if(bm){
-      const ord = parseInt(bm[1],10);
-      if(ord>=1 && ord<=20){
+      const num = parseInt(bm[1],10);
+      if(num>=1 && num<=20){
         const sp = splitInlinePos(bm[2]);
-        if(okName(sp.name)) batEntry = {ord:ord, name:sp.name, pos:sp.pos, jn:jn};
+        if(okName(sp.name)) batEntry = {num:num, name:sp.name, pos:sp.pos};
       }
     }
     if(section==='bench'){
-      if(fieldOk && fpos==='BN'){ bench.push({name:fname, jn:jn}); return; }
-      if(batEntry){ bench.push({name:batEntry.name, jn:jn}); return; }
+      if(fieldOk && fpos==='BN'){ bench.push({name:fname}); return; }
+      if(batEntry){ bench.push({name:batEntry.name}); return; }
       const pn = cleanName(line.replace(/^[•\-*\s]+/,''));
-      if(okName(pn)) bench.push({name:pn, jn:jn});
+      if(okName(pn)) bench.push({name:pn});
       return;
     }
     const takeField = () => {
       if(!fieldOk) return false;
-      if(fpos==='BN') bench.push({name:fname, jn:jn}); else field.push({pos:fpos, name:fname, jn:jn});
+      if(fpos==='BN') bench.push({name:fname}); else field.push({pos:fpos, name:fname});
       return true;
     };
     const takeBat = () => {
@@ -1585,12 +1041,316 @@ function parseSmart(text){
     if(section!=='bat'){ if(takeField() || takeBat()) return; }
     else { if(takeBat() || takeField()) return; }
     const sp = splitInlinePos(line);
-    if(sp.pos && okName(sp.name)) loose.push({name:sp.name, pos:sp.pos, jn:jn});
+    if(sp.pos && okName(sp.name)) loose.push({name:sp.name, pos:sp.pos});
   });
 
   const lineup = [];
-  const outBench = bench.map(b=>({name:b.name, jn:b.jn||''}));
+  const outBench = bench.map(b=>({name:b.name}));
   let matched = 0;
 
   if(!field.length && !bat.length){
-    loose.fo
+    loose.forEach(l=>{
+      if(l.pos==='BN') outBench.push({name:l.name});
+      else lineup.push({name:l.name, pos:l.pos});
+    });
+  } else {
+    loose.forEach(l=>{ if(l.pos==='BN') outBench.push({name:l.name}); });
+    bat.sort((a,b)=>a.num-b.num);
+    const usedF = {};
+    bat.forEach(b=>{
+      if(b.pos==='BN'){ outBench.push({name:b.name}); return; }
+      let pos = b.pos || '';
+      const idx = field.findIndex((f,i)=>!usedF[i] && sameName(f.name,b.name));
+      if(idx>=0){ usedF[idx]=true; matched++; if(!pos) pos = field[idx].pos; }
+      lineup.push({name:b.name, pos:pos});
+    });
+    field.forEach((f,i)=>{
+      if(!usedF[i]) lineup.push({name:f.name, pos:f.pos});
+    });
+  }
+  return {lineup:lineup, bench:outBench, stats:{bat:bat.length, field:field.length, matched:matched}};
+}
+function formatClean(r){
+  const a = r.lineup.map((p,i)=>`${i+1}. ${p.name}${p.pos?' - '+p.pos:''}`);
+  const b = r.bench.map(p=>`BN - ${p.name}`);
+  return a.concat(b).join('\n');
+}
+
+/* ---------- import ---------- */
+function setStatus(msg){
+  statusMsg = msg;
+  const s = $('ocrStatus');
+  if(s) s.textContent = msg;
+}
+function doImport(replace){
+  const box = $('importBox');
+  const r = parseSmart(box ? box.value : importText);
+  if(!r.lineup.length && !r.bench.length){
+    setStatus('No players found. Make sure the list has names with positions and/or a numbered batting order.');
+    closeModal();
+    return;
+  }
+  if(replace){ state.lineup = []; state.bench = []; }
+  r.lineup.forEach(p=>state.lineup.push({id:uid(), name:p.name, pos:p.pos}));
+  r.bench.forEach(p=>state.bench.push({id:uid(), name:p.name}));
+  importText = ''; statusMsg = '';
+  save(); tab = 'lineup'; closeModal(); render();
+}
+async function runOCR(file){
+  ocrBusy = true; statusMsg = ''; render();
+  try{
+    if(typeof Tesseract==='undefined') throw new Error('OCR library did not load (check your internet connection).');
+    const res = await Tesseract.recognize(file, 'eng', {
+      logger: m => { const s=$('ocrStatus'); if(s && m.status) s.textContent = m.status+(m.progress?' '+Math.round(m.progress*100)+'%':''); }
+    });
+    const raw = res.data.text.trim();
+    const r = parseSmart(raw);
+    ocrBusy = false;
+    if(r.lineup.length || r.bench.length){
+      importText = formatClean(r);
+      statusMsg = `Found ${r.stats.bat} in the batting order and ${r.stats.field} field positions, ${r.stats.matched} matched up. Check the list, fix anything wrong, then tap "Add these players".`;
+    } else {
+      importText = raw;
+      statusMsg = 'Could not find a lineup in that photo. The raw text is in the box. You can fix it up or type the list instead.';
+    }
+    render();
+  }catch(e){
+    ocrBusy = false;
+    statusMsg = 'Could not read the photo: '+e.message+' You can type the list instead.';
+    render();
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e=>{
+  const t = e.target.closest('[data-tab],[data-act]');
+  if(!t) return;
+  if(t.dataset.tab){ tab = t.dataset.tab; homeOpen = false; swapFrom = null; render(); window.scrollTo(0,0); return; }
+  const act = t.dataset.act, id = t.dataset.id;
+
+  if(act==='closemodal'){
+    if(t.classList.contains('sheet-bg') && e.target!==t) return;
+    closeModal();
+  }
+  else if(act.indexOf('auth-')===0){ authAction(act.slice(5)); }
+  else if(act==='guest'){
+    try{ localStorage.setItem('softballGuest','1'); }catch(err){}
+    startLocal(); render();
+  }
+  else if(act==='gosignin'){
+    try{ localStorage.removeItem('softballGuest'); }catch(err){}
+    view = 'auth'; closeModal(); render();
+  }
+  else if(act==='signout'){
+    closeModal();
+    await flush();
+    try{ localStorage.removeItem('softballGuest'); }catch(err){}
+    if(unsub){ unsub(); unsub = null; }
+    try{ await FB.a.signOut(FB.auth); }catch(err){ toast('Could not sign out'); }
+  }
+  else if(act==='account'){ openAccount(); }
+  else if(act==='home'){ homeOpen = !homeOpen; render(); window.scrollTo(0,0); }
+  else if(act==='theme'){ setTheme(t.dataset.m); openAccount(true); }
+  else if(act==='onbopen'){ openOnboarding(); }
+  else if(act==='onbnext'){ onbStep = Math.min(onbStep+1, ONB.length-1); renderOnboarding(); }
+  else if(act==='onbback'){ onbStep = Math.max(onbStep-1, 0); renderOnboarding(); }
+  else if(act==='onbdone'){ closeModal(); }
+  else if(act==='teams'){ openTeams(); }
+  else if(act==='styleteam'){ openStyle(); }
+  else if(act==='setcolor'){ state.color = t.dataset.c; save(); render(); openStyle(true); }
+  else if(act==='setemoji'){ state.emoji = t.dataset.e; save(); render(); openStyle(true); }
+  else if(act==='access'){
+    if(mode!=='cloud' || !isOwner(state)) return;
+    if(t.dataset.m==='collab' && !state.collaborative){
+      toast('Setting up…');
+      try{ await setCollab(true); render(); openStyle(true); }catch(err){ toast('Could not switch: '+(err.code||err.message)); }
+    } else if(t.dataset.m==='solo' && state.collaborative){
+      confirmModal('Switch to solo?', 'Everyone else will lose access to '+state.name+' and the team code will stop working. Your lineup stays with you.', 'dosolo', 'Yes, make it solo');
+    }
+  }
+  else if(act==='dosolo'){
+    try{ await setCollab(false); render(); openStyle(true); toast('Team is now solo'); }catch(err){ toast('Could not switch: '+(err.code||err.message)); }
+  }
+  else if(act==='codecopy'){ if(state.code) copyText(state.code, 'Code copied'); }
+  else if(act==='codeshare'){
+    if(!state.code) return;
+    const txt = 'Join my team "'+state.name+'" in Lineup Manager. Open '+location.origin+location.pathname+', sign in, tap the house button, then Join with code and enter: '+state.code;
+    if(navigator.share){ try{ await navigator.share({title:'Join '+state.name, text:txt}); }catch(err){} }
+    else copyText(txt, 'Invite copied');
+  }
+  else if(act==='codenew'){
+    try{ await newCode(); openStyle(true); toast('New code created'); }catch(err){ toast('Could not make a new code: '+(err.code||err.message)); }
+  }
+  else if(act==='pickteam'){ useTeam(id); homeOpen = false; closeModal(); tab = 'lineup'; render(); window.scrollTo(0,0); }
+  else if(act==='newteam'){ ntName = ''; ntMode = 'solo'; openNewTeam(); }
+  else if(act==='ntmode'){ ntName = val('ntName'); ntMode = t.dataset.m; openNewTeam(true); }
+  else if(act==='docreateteam'){
+    const n = val('ntName');
+    if(!n){ toast('Give the team a name'); return; }
+    const nt = newTeam(n);
+    db.teams[nt.id] = nt; db.order.push(nt.id);
+    useTeam(nt.id); save(nt, true);
+    homeOpen = false; tab = 'lineup';
+    if(ntMode==='collab' && mode==='cloud'){
+      closeModal(); render(); toast('Setting up your team…');
+      try{ await setCollab(true); render(); openStyle(); }catch(err){ toast('Team created, but sharing failed: '+(err.code||err.message)); }
+    } else { closeModal(); render(); }
+  }
+  else if(act==='joinopen'){ openJoin(); }
+  else if(act==='dojoin'){
+    const m = $('joinMsg'); if(m) m.textContent = 'Joining…';
+    try{
+      const r = await joinTeam(val('joinCode'));
+      closeModal(); render(); toast(r==='already'?'You are already on that team':'Joined the team');
+    }catch(err){ const mm = $('joinMsg'); if(mm) mm.textContent = err.message; }
+  }
+  else if(act==='renameteam'){
+    modal(`<h3>Rename team</h3><input type="text" id="renameInput" value="${esc(state.name)}" style="width:100%">
+      <div class="bar"><button class="b" data-act="dorename">Save</button><button class="b alt" data-act="closemodal">Cancel</button></div>`);
+  }
+  else if(act==='dorename'){
+    const n = val('renameInput');
+    if(!n) return;
+    state.name = n; save(); closeModal(); render();
+  }
+  else if(act==='delteamask'){
+    const leave = mode==='cloud' && !isOwner(state);
+    if(db.order.length<2){
+      modal(`<h3>Can't ${leave?'leave':'delete'}</h3><p>You need at least one team. Add another team first.</p><div class="bar"><button class="b alt" data-act="closemodal">Close</button></div>`);
+    } else if(leave){
+      confirmModal('Leave '+state.name+'?', 'You will lose access to this team unless someone sends you the code again.', 'dodelteam', 'Yes, leave team');
+    } else {
+      confirmModal('Delete '+state.name+'?', 'This deletes the team, its lineup, bench and all its saved lists'+(state.collaborative?' for everyone on the team':'')+'. It can\'t be undone.', 'dodelteam', 'Yes, delete team');
+    }
+  }
+  else if(act==='dodelteam'){
+    const dead = state;
+    if(mode==='cloud' && FB && user){
+      try{ await removeTeam(dead); }catch(err){ toast('Could not remove the team: '+(err.code||err.message)); closeModal(); return; }
+    }
+    db.order = db.order.filter(x=>x!==dead.id);
+    delete db.teams[dead.id];
+    delete dirty[dead.id];
+    if(mode!=='cloud'){ try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(err){} }
+    useTeam(db.order[0]); closeModal(); render();
+  }
+  else if(act==='reset'){
+    confirmModal('Reset everything?', 'This clears the lineup, all positions and the bench for '+state.name+'. Saved lists are kept. It can\'t be undone.', 'confirmreset', 'Yes, clear all players');
+  }
+  else if(act==='confirmreset'){
+    state.lineup = []; state.bench = [];
+    importText = ''; statusMsg = ''; swapFrom = null;
+    save(); closeModal(); render();
+  }
+  else if(act==='emptyscan'){ tab = 'add'; render(); const p=$('photo'); if(p) p.click(); }
+  else if(act==='emptyadd'){ tab = 'add'; render(); const n=$('newName'); if(n) n.focus(); }
+  else if(act==='up'||act==='down'){
+    const i = findLineup(id), k = act==='up'?i-1:i+1;
+    if(i>=0 && k>=0 && k<state.lineup.length){ [state.lineup[i],state.lineup[k]]=[state.lineup[k],state.lineup[i]]; save(); render(); }
+  }
+  else if(act==='fieldtap'){ fieldTap(id); }
+  else if(act==='emptyspot'){
+    if(swapFrom){
+      const i = findLineup(swapFrom);
+      if(i>=0){ state.lineup[i].pos = t.dataset.pos; animIds = new Set([swapFrom]); }
+      swapFrom = null; save(); render();
+    }
+  }
+  else if(act==='swapstart'){ swapFrom = id; tab = 'field'; render(); window.scrollTo(0,0); }
+  else if(act==='cancelswap'){ swapFrom = null; render(); }
+  else if(act==='subout'){ openSubOut(id); }
+  else if(act==='subin'){ openSubIn(id); }
+  else if(act==='dosub'){ doSub(t.dataset.out, t.dataset.in); }
+  else if(act==='tobench'){
+    const i = findLineup(id); if(i<0) return;
+    const p = state.lineup.splice(i,1)[0]; state.bench.push({id:p.id,name:p.name}); save(); render();
+  }
+  else if(act==='remove'){ const i=findLineup(id); if(i>=0){ state.lineup.splice(i,1); save(); render(); } }
+  else if(act==='removebench'){ const i=findBench(id); if(i>=0){ state.bench.splice(i,1); save(); render(); } }
+  else if(act==='addlineup'||act==='addbench'){
+    const n = val('newName');
+    if(!n) return;
+    const pos = $('newPos').value;
+    if(act==='addlineup') state.lineup.push({id:uid(),name:n,pos});
+    else state.bench.push({id:uid(),name:n});
+    save(); render();
+  }
+  else if(act==='import'){ doImport(false); }
+  else if(act==='importreplacecheck'){
+    confirmModal('Replace the current lineup?', 'This clears the current batting order, positions and bench, then adds the players from the box.', 'doreplace', 'Yes, replace');
+  }
+  else if(act==='doreplace'){ doImport(true); }
+  else if(act==='copy'){ copyText(buildText(currentPayload()), 'Copied'); }
+  else if(act==='send'){ if(view==='app') openSend(currentPayload()); }
+  else if(act==='sendcopy'){ if(sendPayload) copyText(buildText(sendPayload), 'Copied'); }
+  else if(act==='sendshare'){
+    if(!sendPayload) return;
+    const data = {title:sendPayload.name, text:buildText(sendPayload)};
+    try{ await navigator.share(data); }catch(err){}
+  }
+  else if(act==='linkmake'){
+    if(mode!=='cloud') return;
+    try{
+      await flush();
+      state.shareId = FB.fs.doc(FB.fs.collection(FB.fdb,'shares')).id;
+      await publishShareFor(state);
+      save();
+      openSend(currentPayload());
+    }catch(err){
+      state.shareId = null;
+      toast('Could not create link: '+(err.code||err.message));
+    }
+  }
+  else if(act==='linkcopy'){ if(state.shareId) copyText(shareUrl(), 'Link copied'); }
+  else if(act==='linkshare'){
+    if(state.shareId){ try{ await navigator.share({title:state.name+' lineup', url:shareUrl()}); }catch(err){} }
+  }
+  else if(act==='linkstop'){
+    const sid = state.shareId;
+    state.shareId = null; save();
+    if(sid && FB){ try{ await FB.fs.deleteDoc(FB.fs.doc(FB.fdb,'shares',sid)); }catch(err){} }
+    openSend(currentPayload());
+  }
+  else if(act==='savelist'){
+    const n = val('listName') || ('Lineup '+fmtDate(Date.now()));
+    state.lists.unshift({id:uid(), name:n, lineup:clone(state.lineup), bench:clone(state.bench), saved:Date.now()});
+    save(); render(); toast('List saved');
+  }
+  else if(act==='loadlist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    confirmModal('Load "'+l.name+'"?', 'This replaces the current lineup and bench for '+state.name+'. Save the current one first if you want to keep it.', 'doloadlist', 'Yes, load it', `data-lid="${l.id}"`);
+  }
+  else if(act==='doloadlist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    state.lineup = clone(l.lineup);
+    state.bench = clone(l.bench);
+    swapFrom = null; save(); closeModal(); tab = 'lineup'; render();
+  }
+  else if(act==='sendlist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    openSend({current:false, name:state.name, title:l.name, lineup:l.lineup, bench:l.bench});
+  }
+  else if(act==='dellist'){
+    const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
+    confirmModal('Delete "'+l.name+'"?', 'This removes the saved list. It can\'t be undone.', 'dodellist', 'Yes, delete', `data-lid="${l.id}"`);
+  }
+  else if(act==='dodellist'){
+    state.lists = state.lists.filter(x=>x.id!==t.dataset.lid);
+    save(); closeModal(); render();
+  }
+});
+
+document.addEventListener('change', e=>{
+  const t = e.target;
+  if(view!=='app') return;
+  if(t.dataset.setpos){ const i=findLineup(t.dataset.setpos); if(i>=0){ state.lineup[i].pos=t.value; save(); render(); } }
+  else if(t.dataset.rename){ const i=findLineup(t.dataset.rename); if(i>=0){ state.lineup[i].name=t.value.trim()||state.lineup[i].name; save(); render(); } }
+  else if(t.dataset.renamebench){ const i=findBench(t.dataset.renamebench); if(i>=0){ state.bench[i].name=t.value.trim()||state.bench[i].name; save(); render(); } }
+  else if(t.id==='photo' && t.files[0]){ runOCR(t.files[0]); }
+});
+document.addEventListener('input', e=>{ if(e.target.id==='importBox') importText = e.target.value; });
+
+boot();
+</script>
+</body>
+</html>
