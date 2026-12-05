@@ -234,7 +234,7 @@ function newTeam(name, lineup, bench){
     owner:user?user.uid:null, members:user?[user.uid]:[], collaborative:false, code:null, created:Date.now(), updated:Date.now()};
 }
 function normTeam(t){
-  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[];
+  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[]; t.lineup.forEach(p=>p.number=p.number||''); t.bench.forEach(p=>p.number=p.number||'');
   t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
   t.color = t.color||DEF_COLOR; t.emoji = t.emoji||DEF_EMOJI;
   t.owner = t.owner||null; t.members = t.members||[]; t.collaborative = !!t.collaborative; t.code = t.code||null;
@@ -368,7 +368,7 @@ function onTeamsSnap(snap){
   if(!typing()) render();
 }
 function startLocal(){
-  mode = 'local'; user = null;
+  mode = 'local'; user = null; homeOpen = true;
   if(unsub){ unsub(); unsub = null; }
   db = loadLocalDb();
   let cur = null;
@@ -482,7 +482,7 @@ async function boot(){
       if(u){
         user = u; mode = 'cloud'; view = 'loading'; render();
         try{
-          await loadCloud(); view = 'app'; homeOpen = false;
+          await loadCloud(); view = 'app'; homeOpen = true;
           const flag = 'softballOnb_'+u.uid;
           let seen = false;
           try{ seen = localStorage.getItem(flag)==='1'; }catch(e){}
@@ -537,8 +537,8 @@ function buildText(p){
   if(!L.length && !B.length) return 'No players yet.';
   let t = p.name ? p.name+(p.title?' – '+p.title:'')+'\n\n' : '';
   const f = L.filter(x=>x.pos).sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos));
-  if(f.length) t += 'STARTING FIELD\n'+f.map(x=>`${x.pos} – ${x.name}`).join('\n')+'\n\n';
-  if(L.length) t += 'BATTING ORDER\n'+L.map((x,i)=>`${i+1}. ${x.name}`).join('\n')+'\n';
+  if(f.length) t += 'STARTING FIELD\n'+f.map(x=>`${x.pos} – ${x.number?'#'+x.number+' ':''}${x.name}`).join('\n')+'\n\n';
+  if(L.length) t += 'BATTING ORDER\n'+L.map((x,i)=>`${i+1}. ${x.number?'#'+x.number+' ':''}${x.name}`).join('\n')+'\n';
   if(B.length) t += '\nBENCH\n'+B.map(x=>x.name).join('\n')+'\n';
   return t.trim();
 }
@@ -570,7 +570,7 @@ function fieldSvg(lineup, interactive){
     } else {
       const p = here[0];
       const n = lineup.indexOf(p)+1;
-      const nm = p.name.length>10 ? p.name.slice(0,9)+'…' : p.name;
+      const fullnm = (p.number?'#'+p.number+' ':'')+p.name; const nm = fullnm.length>10 ? fullnm.slice(0,9)+'…' : fullnm;
       const picked = interactive && swapFrom===p.id;
       const stroke = picked ? '#f9a825' : (here.length>1 ? '#ff5252' : '#fff');
       const pop = animIds.has(p.id) ? ' pop' : '';
@@ -631,8 +631,8 @@ function renderShare(){
   const L = d.lineup||[], B = d.bench||[];
   let h = `<div class="banner"><div class="emo">${esc(d.emoji||DEF_EMOJI)}</div><div><div class="bt">${esc(d.teamName||'Team')}</div><div class="bs">Lineup · updated ${esc(new Date(d.updated||Date.now()).toLocaleString())}</div></div></div>`;
   h += `<div class="card"><h2>Field</h2>${fieldSvg(L,false)}</div>`;
-  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${esc(p.name)}</b></div>${p.pos?`<span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${esc(p.pos)}</span>`:''}</div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
-  if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${esc(p.name)}</b></div></div>`).join('')}</div>`;
+  h += `<div class="card"><h2>Batting order</h2>${L.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name"><b>${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</b></div>${p.pos?`<span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${esc(p.pos)}</span>`:''}</div>`).join('')||'<div class="empty">No players.</div>'}</div>`;
+  if(B.length) h += `<div class="card"><h2>Bench</h2>${B.map(p=>`<div class="row"><div class="name"><b>${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</b></div></div>`).join('')}</div>`;
   h += `<div style="text-align:center"><a class="b alt" href="${esc(location.pathname)}">Open Lineup Manager</a></div>${creditInline()}`;
   return h;
 }
@@ -669,7 +669,7 @@ function renderLineup(){
     h += `<div class="pitem">
       <div class="prow">
         <div class="num">${i+1}</div>
-        <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div>
+        <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div><input type="number" min="0" max="999" placeholder="#" value="${esc(p.number||'')}" data-number="${p.id}" aria-label="Jersey number" style="width:58px">
         <select class="pos" style="background:${posColor(p.pos)}" data-setpos="${p.id}" aria-label="Position">${posOptions(p.pos)}</select>
         <button class="b alt icon" data-act="up" data-id="${p.id}" ${i===0?'disabled':''}>▲</button>
         <button class="b alt icon" data-act="down" data-id="${p.id}" ${i===state.lineup.length-1?'disabled':''}>▼</button>
@@ -700,7 +700,7 @@ function renderField(){
   }
   h += `<div class="card"><h2>Field</h2>${fieldSvg(state.lineup,true)}<div class="muted" style="margin-top:8px">Tap a player to sub them out. Double-tap a player to swap positions with another player.</div></div>`;
   if(extras.length){
-    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${esc(p.name)}</b></div><span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${p.pos}</span></div>`).join('')}</div>`;
+    h += `<div class="card"><h2>DP / FLEX</h2>${extras.map(p=>`<div class="row"><div class="num">${state.lineup.indexOf(p)+1}</div><div class="name"><b>${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</b></div><span style="background:${posColor(p.pos)};color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px">${p.pos}</span></div>`).join('')}</div>`;
   }
   return h;
 }
@@ -710,7 +710,7 @@ function renderBench(){
   if(!state.bench.length) h += `<div class="empty">No one on the bench. Use "To bench" on the Lineup tab, or add a player to the bench on the Add tab.</div>`;
   state.bench.forEach(p=>{
     h += `<div class="row">
-      <div class="name"><input value="${esc(p.name)}" data-renamebench="${p.id}" aria-label="Player name"></div>
+      <div class="name"><input value="${esc(p.name)}" data-renamebench="${p.id}" aria-label="Player name"></div><input type="number" min="0" max="999" placeholder="#" value="${esc(p.number||'')}" data-numberbench="${p.id}" aria-label="Jersey number" style="width:58px">
       <button class="b sm" data-act="subin" data-id="${p.id}">Sub in</button>
       <button class="b alt sm" data-act="removebench" data-id="${p.id}">Remove</button>
     </div>`;
@@ -722,7 +722,7 @@ function renderAdd(){
   return `
   <div class="card"><h2>Add one player</h2>
     <div class="row" style="border:0">
-      <input type="text" id="newName" placeholder="Name" style="flex:1;min-width:0">
+      <input type="text" id="newName" placeholder="Name" style="flex:1;min-width:0"><input type="number" id="newNumber" min="0" max="999" placeholder="#" aria-label="Jersey number" style="width:62px">
       <select id="newPos">${posOptions('')}</select>
     </div>
     <div class="bar">
@@ -807,7 +807,7 @@ function openSubIn(id){
   }
   modal(`<h3>Sub in ${esc(b.name)}</h3>
     <p class="muted">Pick who they replace.</p>
-    ${state.lineup.map((p,i)=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${i+1}. ${esc(p.name)}</span><span>${p.pos||'—'}</span></button>`).join('')}
+    ${state.lineup.map((p,i)=>`<button class="b alt pick" data-act="dosub" data-out="${p.id}" data-in="${b.id}"><span>${i+1}. ${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</span><span>${p.pos||'—'}</span></button>`).join('')}
     <div class="bar"><button class="b alt" data-act="closemodal">Cancel</button></div>`);
 }
 function doSub(outId, inId){
@@ -887,6 +887,28 @@ function openAccount(still){
   }
 }
 
+/* ---------- lineup card PNG ---------- */
+function makeLineupPng(payload){
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const L=payload.lineup||[],B=payload.bench||[],brand=(state&&state.color)||DEF_COLOR;
+ x.fillStyle='#f3f6f1';x.fillRect(0,0,W,H);x.fillStyle=brand;x.fillRect(0,0,W,210);
+ x.fillStyle='#fff';x.font='bold 48px system-ui';x.fillText((state&&state.emoji)||'🥎',56,78);x.font='bold 56px system-ui';x.fillText(payload.name||'Team',56,150);x.font='24px system-ui';x.fillText('LINEUP CARD',58,190);
+ x.fillStyle='#315c29';x.fillRect(48,245,480,560);x.fillStyle='#75a642';x.beginPath();x.moveTo(288,745);x.lineTo(65,400);x.quadraticCurveTo(288,205,511,400);x.closePath();x.fill();
+ x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(288,745);x.lineTo(110,445);x.lineTo(288,270);x.lineTo(466,445);x.closePath();x.stroke();
+ const xy={P:[288,565],C:[288,735],'1B':[466,445],'2B':[365,370],SS:[211,370],'3B':[110,445],LF:[125,315],CF:[288,280],RF:[451,315],DP:[288,620],FLEX:[288,660]};
+ L.forEach((p,i)=>{if(!p.pos||!xy[p.pos])return;const [a,b]=xy[p.pos];x.fillStyle=brand;x.beginPath();x.arc(a,b,28,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.fillStyle='#fff';x.font='bold 20px system-ui';x.textAlign='center';x.fillText(p.number?'#'+p.number:String(i+1),a,b+7);x.font='bold 15px system-ui';x.fillText(p.pos,a,b+46);});
+ x.fillStyle='#fff';x.fillRect(560,245,472,560);x.fillStyle='#17231a';x.font='bold 32px system-ui';x.textAlign='left';x.fillText('BATTING ORDER',590,295);
+ const rh=Math.min(50,450/Math.max(1,L.length));L.slice(0,10).forEach((p,i)=>{const y=340+i*rh;x.fillStyle=brand;x.beginPath();x.arc(610,y-7,20,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 17px system-ui';x.textAlign='center';x.fillText(String(i+1),610,y);x.textAlign='left';x.fillStyle='#17231a';x.font='bold 21px system-ui';x.fillText((p.number?'#'+p.number+' ':'')+p.name,648,y+1);if(p.pos){x.fillStyle='#58665a';x.font='18px system-ui';x.fillText(p.pos,955,y+1);}});
+ x.fillStyle='#17231a';x.font='bold 34px system-ui';x.fillText('BENCH',58,865);x.fillStyle='#39463b';x.font='24px system-ui';let txt=B.map(p=>(p.number?'#'+p.number+' ':'')+p.name).join('  ·  ');let line='',lines=[];for(const word of txt.split(' ')){let test=line?line+' '+word:word;if(x.measureText(test).width>930){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,4).forEach((v,i)=>x.fillText(v,58,915+i*36));
+ x.fillStyle='#687468';x.font='20px system-ui';x.fillText('Pinch · Lineups, subs and games',58,1290);
+ return new Promise(resolve=>c.toBlob(resolve,'image/png'));
+}
+async function shareLineupPng(){
+ try{const blob=await makeLineupPng(currentPayload());if(!blob)throw Error('PNG failed');const file=new File([blob],(state.name||'team').replace(/[^a-z0-9_-]/gi,'_')+'-lineup.png',{type:'image/png'});
+ if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({title:state.name+' lineup',files:[file]});
+ else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Lineup PNG downloaded');}}
+ catch(e){if(e.name!=='AbortError')toast('Could not create or share PNG');}
+}
 /* ---------- send ---------- */
 function shareUrl(){ return location.origin+location.pathname+'?share='+state.shareId; }
 function openSend(payload){
@@ -899,7 +921,7 @@ function openSend(payload){
     <a class="b alt" href="mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}">Email</a>
     <a class="b alt" href="sms:?&body=${encodeURIComponent(text)}">Text</a></div>`;
   if(payload.current){
-    h += `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">`;
+    h += `<button class="b alt" data-act="sharepng">Share lineup card (PNG)</button><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">`;
     if(mode==='cloud'){
       if(state.shareId){
         h += `<b>Live link</b><div class="muted">Anyone with this link sees the field, batting order and bench. It updates when you change the lineup.</div>
@@ -1270,9 +1292,9 @@ document.addEventListener('click', async e=>{
   else if(act==='addlineup'||act==='addbench'){
     const n = val('newName');
     if(!n) return;
-    const pos = $('newPos').value;
-    if(act==='addlineup') state.lineup.push({id:uid(),name:n,pos});
-    else state.bench.push({id:uid(),name:n});
+    const pos = $('newPos').value; const number = val('newNumber');
+    if(act==='addlineup') state.lineup.push({id:uid(),name:n,pos,number});
+    else state.bench.push({id:uid(),name:n,number});
     save(); render();
   }
   else if(act==='import'){ doImport(false); }
@@ -1283,6 +1305,7 @@ document.addEventListener('click', async e=>{
   else if(act==='copy'){ copyText(buildText(currentPayload()), 'Copied'); }
   else if(act==='send'){ if(view==='app') openSend(currentPayload()); }
   else if(act==='sendcopy'){ if(sendPayload) copyText(buildText(sendPayload), 'Copied'); }
+  else if(act==='sharepng'){ await shareLineupPng(); }
   else if(act==='sendshare'){
     if(!sendPayload) return;
     const data = {title:sendPayload.name, text:buildText(sendPayload)};
@@ -1346,6 +1369,8 @@ document.addEventListener('change', e=>{
   if(t.dataset.setpos){ const i=findLineup(t.dataset.setpos); if(i>=0){ state.lineup[i].pos=t.value; save(); render(); } }
   else if(t.dataset.rename){ const i=findLineup(t.dataset.rename); if(i>=0){ state.lineup[i].name=t.value.trim()||state.lineup[i].name; save(); render(); } }
   else if(t.dataset.renamebench){ const i=findBench(t.dataset.renamebench); if(i>=0){ state.bench[i].name=t.value.trim()||state.bench[i].name; save(); render(); } }
+  else if(t.dataset.number){ const i=findLineup(t.dataset.number); if(i>=0){ state.lineup[i].number=t.value.trim(); save(); } }
+  else if(t.dataset.numberbench){ const i=findBench(t.dataset.numberbench); if(i>=0){ state.bench[i].number=t.value.trim(); save(); } }
   else if(t.id==='photo' && t.files[0]){ runOCR(t.files[0]); }
 });
 document.addEventListener('input', e=>{ if(e.target.id==='importBox') importText = e.target.value; });
