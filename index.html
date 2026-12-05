@@ -102,6 +102,10 @@ svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-u
 .onb .big{font-size:62px;line-height:1.1;margin:6px 0}
 .onb h3{font-size:22px}
 .onb p{color:var(--muted);font-size:15px;line-height:1.45;margin:0}
+.drag-handle{cursor:grab;color:var(--muted);padding:6px 4px;display:flex;align-items:center;touch-action:none;user-select:none;font-weight:800;letter-spacing:-1px}
+.pitem.dragging{opacity:.94;background:var(--card);box-shadow:0 12px 28px rgba(0,0,0,.22);border-radius:14px;border:2px solid var(--brand);position:relative;z-index:20}
+.pitem.drop-above{border-top:3px solid var(--brand)}
+.pitem.drop-below{border-bottom:3px solid var(--brand)}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;max-width:90%;display:none}
 </style>
 </head>
@@ -114,7 +118,7 @@ svg.fld{width:100%;height:auto;display:block;touch-action:manipulation;-webkit-u
   <button class="ib" data-act="account" aria-label="Account"><span data-ic="user"></span></button>
 </header>
 <main id="main"></main>
-<nav class="tabs"><div class="trow" id="tabrow"></div><div class="credit">Built by Wilbur Congalton</div></nav>
+<nav class="tabs"><div class="trow" id="tabrow"></div><div class="credit" style="justify-content:space-between;align-items:center"><span>Built by Wilbur Congalton</span><button type="button" data-act="privacy" style="border:0;background:none;color:var(--muted);font-size:11px;text-decoration:underline;padding:0;cursor:pointer">Privacy Policy</button></div></nav>
 <div id="modalRoot"></div>
 <div id="toast"></div>
 
@@ -141,7 +145,7 @@ const FIELD_XY = {
 const DEF_COLOR = '#2e7d32', DEF_EMOJI = '🥎';
 const COLORS = ['#2e7d32','#1565c0','#c62828','#1a237e','#6a1b9a','#ef6c00','#00838f','#263238'];
 const EMOJIS = ['🥎','⚾','🦁','🐻','🦅','🔥','⭐','🏆','⚡','🐯','🦈','🐍'];
-const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['game','Preview'],['add','Add'],['lists','Lists']];
+const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['game','Game'],['add','Add'],['lists','Lists']];
 const ONB = [
   {e:'🥎',t:'Welcome to Lineup Manager',d:'Build your softball lineup, run subs during the game and share it with your team. Here’s a quick tour.'},
   {e:'📷',t:'Add your players',d:'On the Add tab, scan a photo of your coach’s message or type a list. It picks out the starting field and batting order and ignores everything else.'},
@@ -159,7 +163,8 @@ const ICONS = {
   home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
   send:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
-  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  game:'<circle cx="12" cy="12" r="9"/><path d="M6.8 5.2c2.2 2.4 2.2 11.2 0 13.6"/><path d="M17.2 5.2c-2.2 2.4-2.2 11.2 0 13.6"/><path d="M7.8 8.2l1.6-.6M8.3 12h1.7M7.8 15.8l1.6.6M16.2 8.2l-1.6-.6M15.7 12H14M16.2 15.8l-1.6.6"/>'
 };
 function ic(n,s){ s=s||22; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`; }
 
@@ -226,7 +231,14 @@ function typing(){
   const a = document.activeElement;
   return !!a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT') && !!$('main').contains(a);
 }
-function creditInline(){ return '<div class="credit-inline">Built by Wilbur Congalton</div>'; }
+function creditInline(){ return '<div class="credit-inline">Built by Wilbur Congalton · <button type="button" data-act="privacy" style="border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:0;cursor:pointer">Privacy Policy</button></div>'; }
+function openPrivacy(){
+  modal(`<h3>Privacy Policy</h3>
+    <p class="muted" style="line-height:1.5"><b>Softball Lineup Manager</b> stores your teams, player names, jersey numbers, positions, and saved lineups either locally on your device or in your Firebase account when signed in so you can sync across devices and collaborate with invited coaches.</p>
+    <p class="muted" style="line-height:1.5">Photos scanned for lineup import are processed directly on your device in your browser and are not uploaded to external servers. Shared live links only display the lineup you choose to share and can be stopped at any time.</p>
+    <p class="muted" style="line-height:1.5">If you have any questions or want your account data deleted, contact: <a href="mailto:wilcongalton@gmail.com" style="color:var(--brand);font-weight:700">wilcongalton@gmail.com</a></p>
+    <div class="bar"><button class="b" data-act="closemodal">Close</button></div>`);
+}
 function isOwner(t){ return !t.owner || !user || t.owner===user.uid; }
 
 /* ---------- data layer ---------- */
@@ -234,11 +246,66 @@ function newTeam(name, lineup, bench){
   return {id:uid(), name:name, lineup:lineup||[], bench:bench||[], lists:[], shareId:null, color:DEF_COLOR, emoji:DEF_EMOJI,
     owner:user?user.uid:null, members:user?[user.uid]:[], collaborative:false, code:null, created:Date.now(), updated:Date.now()};
 }
+function samePlayerKey(p){ return (p.name||'').trim().toLowerCase(); }
+function reconcileRoster(t){
+  const seen = new Set();
+  const cleanLineup = [];
+  (t.lineup||[]).forEach(p=>{
+    p.number = p.number||'';
+    const k = samePlayerKey(p);
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    cleanLineup.push(p);
+  });
+  const cleanBench = [];
+  (t.bench||[]).forEach(p=>{
+    p.number = p.number||'';
+    const k = samePlayerKey(p);
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    cleanBench.push(p);
+  });
+  t.lineup = cleanLineup;
+  t.bench = cleanBench;
+  const rosterMap = new Map();
+  t.lineup.concat(t.bench).forEach(p=>{ rosterMap.set(samePlayerKey(p), {id:p.id, name:p.name, number:p.number||''}); });
+  (t.lists||[]).forEach(l=>{
+    (l.lineup||[]).concat(l.bench||[]).forEach(p=>{
+      const k = samePlayerKey(p);
+      if(k && !rosterMap.has(k)) rosterMap.set(k, {id:p.id||uid(), name:p.name, number:p.number||''});
+      else if(k && p.number && !rosterMap.get(k).number) rosterMap.get(k).number = p.number;
+    });
+  });
+  const activeKeys = new Set(t.lineup.concat(t.bench).map(samePlayerKey));
+  rosterMap.forEach((rp, k)=>{
+    if(!activeKeys.has(k)) t.bench.push({id:rp.id, name:rp.name, number:rp.number||''});
+    else {
+      const lp = t.lineup.find(x=>samePlayerKey(x)===k);
+      const bp = t.bench.find(x=>samePlayerKey(x)===k);
+      if(lp && !lp.number && rp.number) lp.number = rp.number;
+      if(bp && !bp.number && rp.number) bp.number = rp.number;
+    }
+  });
+  (t.lists||[]).forEach(l=>{
+    const used = new Set();
+    l.lineup = (l.lineup||[]).map(p=>{
+      const k = samePlayerKey(p); const rp = rosterMap.get(k);
+      if(!rp || used.has(k)) return null;
+      used.add(k);
+      return {id:rp.id, name:rp.name, number:rp.number||p.number||'', pos:p.pos||''};
+    }).filter(Boolean);
+    l.bench = [];
+    rosterMap.forEach((rp, k)=>{
+      if(!used.has(k)) l.bench.push({id:rp.id, name:rp.name, number:rp.number||''});
+    });
+  });
+}
 function normTeam(t){
-  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[]; t.lineup.forEach(p=>p.number=p.number||''); t.bench.forEach(p=>p.number=p.number||''); t.gameStart = t.gameStart||null;
+  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[]; t.gameStart = t.gameStart||null;
   t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
   t.color = t.color||DEF_COLOR; t.emoji = t.emoji||DEF_EMOJI;
   t.owner = t.owner||null; t.members = t.members||[]; t.collaborative = !!t.collaborative; t.code = t.code||null;
+  reconcileRoster(t);
   return t;
 }
 function loadLocalDb(){
@@ -261,6 +328,7 @@ function useTeam(id){
 }
 function save(t, create){
   const tt = t || state;
+  reconcileRoster(tt);
   tt.updated = Date.now();
   if(mode==='local'){
     try{ localStorage.setItem('softballDbV2', JSON.stringify(db)); }catch(e){}
@@ -277,8 +345,8 @@ function contentOf(t){
 async function publishShareFor(t){
   const data = {
     owner:user.uid, teamId:t.id, teamName:t.name, color:t.color||DEF_COLOR, emoji:t.emoji||DEF_EMOJI,
-    lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||''})),
-    bench:t.bench.map(p=>({name:p.name})),
+    lineup:t.lineup.map(p=>({name:p.name,pos:p.pos||'',number:p.number||''})),
+    bench:t.bench.map(p=>({name:p.name,number:p.number||''})),
     updated:Date.now()
   };
   await FB.fs.setDoc(FB.fs.doc(FB.fdb,'shares',t.shareId), data);
@@ -509,14 +577,18 @@ async function boot(){
     startLocal(); render();
   }
 }
+let shareUnsub = null;
 async function showShare(id){
   view = 'share';
   if(!FB){ shareData = {error:'This link needs the app to be connected to Firebase.'}; render(); return; }
-  try{
-    const s = await FB.fs.getDoc(FB.fs.doc(FB.fdb,'shares',id));
+  if(shareUnsub){ shareUnsub(); shareUnsub = null; }
+  shareUnsub = FB.fs.onSnapshot(FB.fs.doc(FB.fdb,'shares',id), s=>{
     shareData = s.exists() ? s.data() : {error:'This link is no longer active.'};
-  }catch(e){ shareData = {error:'Could not load this lineup.'}; }
-  render();
+    render();
+  }, ()=>{
+    shareData = {error:'Could not load this lineup.'};
+    render();
+  });
 }
 
 /* ---------- warnings ---------- */
@@ -621,7 +693,7 @@ function renderAuth(){
     <div class="bar"><button class="b" data-act="auth-signin">Sign in</button><button class="b alt" data-act="auth-signup">Create account</button></div>
     <div class="bar"><button class="b alt" data-act="auth-google" style="width:100%">Continue with Google</button></div>
     <div class="muted" id="authMsg" style="margin-top:10px;min-height:18px">${esc(authMsg)}</div>
-    <div class="bar"><button class="b alt sm" data-act="auth-reset">Forgot password?</button><button class="b alt sm" data-act="guest">Use without an account</button></div>
+    <div class="bar"><button class="b alt sm" data-act="auth-reset">Forgot password?</button><button class="b alt sm" data-act="guest">Use without an account</button><button class="b alt sm" data-act="privacy">Privacy Policy</button></div>
   </div>${creditInline()}`;
 }
 
@@ -668,8 +740,9 @@ function renderLineup(){
   h += `<div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Batting order (${state.lineup.length})</h2><button class="b sm" data-act="${state.gameStart?'gameview':'startgame'}">${state.gameStart?'View preview':'Start game'}</button></div>`;
   if(!state.lineup.length) h += `<div class="empty">No one in the batting order yet.</div>`;
   state.lineup.forEach((p,i)=>{
-    h += `<div class="pitem">
+    h += `<div class="pitem" data-pitem="${p.id}" data-idx="${i}">
       <div class="prow">
+        <div class="drag-handle" data-drag="${p.id}" title="Hold and drag to move" aria-label="Hold and drag to move">⋮⋮</div>
         <div class="num">${i+1}</div>
         <div class="name"><input value="${esc(p.name)}" data-rename="${p.id}" aria-label="Player name"></div><input type="number" min="0" max="999" placeholder="#" value="${esc(p.number||'')}" data-number="${p.id}" aria-label="Jersey number" style="width:58px">
         <select class="pos" style="background:${posColor(p.pos)}" data-setpos="${p.id}" aria-label="Position">${posOptions(p.pos)}</select>
@@ -766,8 +839,8 @@ function renderAdd(){
     </div>
   </div>
   <div class="card"><h2>Type or scan a list</h2>
-    <p class="muted">Scan or paste a message that has the starting field (<b>P – Nikau</b>) and/or the batting order (<b>1. Nikau</b>). It matches them up and ignores any other text. Bench players can go under a <b>Bench</b> heading.</p>
-    <textarea id="importBox" placeholder="STARTING FIELD&#10;P - Nikau&#10;C - Jake&#10;&#10;BATTING ORDER&#10;1. Nikau&#10;2. Jake">${esc(importText)}</textarea>
+    <p class="muted">Scan a photo of an official lineup card or paste a message with the starting field (<b>P – Alex</b>), batting order (<b>1. Alex</b>), or shirt numbers and positions (<b>#12 Alex – SS</b>). Bench or substitutions go under <b>Bench</b> or <b>Substitutions</b>.</p>
+    <textarea id="importBox" placeholder="STARTING FIELD&#10;P - Player One&#10;C - Player Two&#10;&#10;BATTING ORDER&#10;1. Player One&#10;2. Player Two&#10;&#10;SUBSTITUTIONS&#10;Player Three">${esc(importText)}</textarea>
     <div class="bar">
       <button class="b" data-act="import">Add these players</button>
       <button class="b alt" data-act="importreplacecheck">Replace lineup</button>
@@ -849,8 +922,8 @@ function doSub(outId, inId){
   const i = findLineup(outId), j = findBench(inId);
   if(i<0||j<0) return;
   const out = state.lineup[i], inn = state.bench[j];
-  state.lineup[i] = {id:inn.id, name:inn.name, pos:out.pos};
-  state.bench[j] = {id:out.id, name:out.name};
+  state.lineup[i] = {id:inn.id, name:inn.name, number:inn.number||'', pos:out.pos};
+  state.bench[j] = {id:out.id, name:out.name, number:out.number||''};
   animIds = new Set([inn.id]);
   save(); closeModal(); render();
 }
@@ -908,7 +981,7 @@ function openAccount(still){
   const themeBlock = `<div class="muted" style="margin-bottom:6px">Appearance</div>
     <div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(x=>`<button class="${cur===x[0]?'on':''}" data-act="theme" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>
     <div class="bar"><button class="b alt sm" data-act="onbopen">How it works</button></div>`;
-  const foot = `<div class="muted" style="margin-top:14px">Built by Wilbur Congalton</div>`;
+  const foot = `<div class="bar" style="margin-top:12px"><button class="b alt sm" data-act="privacy">Privacy Policy</button></div><div class="muted" style="margin-top:10px">Built by Wilbur Congalton</div>`;
   if(mode==='cloud' && user){
     modal(`<h3>Account</h3><p>Signed in as <b>${esc(user.email||user.displayName||'your account')}</b>.</p>
       <p class="muted">Your teams are saved to your account. Sign in on another device and your teams will load there too.</p>
@@ -923,19 +996,99 @@ function openAccount(still){
 }
 
 /* ---------- lineup card PNG ---------- */
+function roundRectPath(x, rx, ry, rw, rh, r){
+ x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+rw,ry,rx+rw,ry+rh,r);x.arcTo(rx+rw,ry+rh,rx,ry+rh,r);x.arcTo(rx,ry+rh,rx,ry,r);x.arcTo(rx,ry,rx+rw,ry,r);x.closePath();
+}
+function drawFieldCanvas(x, fx, fy, fw, fh, L, brand){
+ x.save();
+ roundRectPath(x, fx, fy, fw, fh, 22);
+ x.clip();
+ const sx = fw/400, sy = fh/450;
+ x.translate(fx, fy);
+ x.scale(sx, sy);
+ x.fillStyle='#46702a'; x.fillRect(0,0,400,450);
+ x.save();
+ x.beginPath(); x.moveTo(200,360); x.lineTo(0,159); x.arc(200,360,283,Math.PI*1.25,Math.PI*1.75,false); x.closePath();
+ x.clip();
+ for(let gy=0; gy<450; gy+=18){
+   x.fillStyle = (Math.floor(gy/18)%2===0) ? '#7cb342' : '#6fa83a';
+   x.fillRect(0, gy, 400, 18);
+ }
+ x.restore();
+ x.strokeStyle='#b9895a'; x.lineWidth=12;
+ x.beginPath(); x.arc(200,360,271,Math.PI*1.25,Math.PI*1.75,false); x.stroke();
+ x.strokeStyle='#1f3d22'; x.lineWidth=6;
+ x.beginPath(); x.arc(200,360,283,Math.PI*1.25,Math.PI*1.75,false); x.stroke();
+ x.fillStyle='#c68a4d';
+ x.beginPath(); x.arc(200,255,125,0,Math.PI*2); x.fill();
+ x.save();
+ x.beginPath(); x.moveTo(200,326); x.lineTo(268,258); x.lineTo(200,190); x.lineTo(132,258); x.closePath();
+ x.clip();
+ for(let gy=180; gy<340; gy+=18){
+   x.fillStyle = (Math.floor(gy/18)%2===0) ? '#7cb342' : '#6fa83a';
+   x.fillRect(120, gy, 160, 18);
+ }
+ x.restore();
+ x.strokeStyle='rgba(255,255,255,.92)'; x.lineWidth=2.5;
+ x.beginPath(); x.moveTo(200,360); x.lineTo(0,159); x.moveTo(200,360); x.lineTo(400,159); x.stroke();
+ x.strokeStyle='rgba(255,255,255,.45)'; x.lineWidth=1.5;
+ x.beginPath(); x.moveTo(200,360); x.lineTo(300,260); x.lineTo(200,160); x.lineTo(100,260); x.closePath(); x.stroke();
+ x.fillStyle='#b57a40'; x.beginPath(); x.arc(200,260,14,0,Math.PI*2); x.fill();
+ x.fillStyle='#fff'; x.fillRect(194,259,12,3);
+ [[300,260],[200,160],[100,260]].forEach(([bx,by])=>{
+   x.save(); x.translate(bx,by); x.rotate(Math.PI/4); x.fillStyle='#fff'; x.fillRect(-7,-7,14,14); x.restore();
+ });
+ x.fillStyle='#fff'; x.beginPath(); x.moveTo(200,368); x.lineTo(191,360); x.lineTo(191,353); x.lineTo(209,353); x.lineTo(209,360); x.closePath(); x.fill();
+ Object.keys(FIELD_XY).forEach(pos=>{
+   const [px,py] = FIELD_XY[pos];
+   const here = L.filter(p=>p.pos===pos);
+   if(!here.length) return;
+   const p = here[0];
+   const batNum = L.indexOf(p)+1;
+   const fullnm = (p.number?'#'+p.number+' ':'')+p.name;
+   const nm = fullnm.length>11 ? fullnm.slice(0,10)+'…' : fullnm;
+   x.fillStyle='rgba(0,0,0,.25)'; x.beginPath(); x.arc(px,py+1,21,0,Math.PI*2); x.fill();
+   x.fillStyle=brand; x.beginPath(); x.arc(px,py,20,0,Math.PI*2); x.fill();
+   x.strokeStyle='#fff'; x.lineWidth=3; x.stroke();
+   x.fillStyle='#fff'; x.font='800 17px system-ui'; x.textAlign='center'; x.fillText(String(batNum),px,py+6);
+   x.fillStyle=posColor(pos); x.beginPath(); x.arc(px+16,py-16,10,0,Math.PI*2); x.fill();
+   x.strokeStyle='#fff'; x.lineWidth=2; x.stroke();
+   x.fillStyle='#fff'; x.font='800 8.5px system-ui'; x.fillText(pos,px+16,py-12.8);
+   roundRectPath(x, px-42, py+24, 84, 17, 8.5);
+   x.fillStyle='rgba(0,0,0,.76)'; x.fill();
+   x.fillStyle='#fff'; x.font='700 11px system-ui'; x.fillText(nm,px,py+36.5);
+ });
+ x.restore();
+}
 function makeLineupPng(payload){
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const L=payload.lineup||[],B=payload.bench||[],brand=(state&&state.color)||DEF_COLOR;
- x.fillStyle='#f3f6f1';x.fillRect(0,0,W,H);x.fillStyle=brand;x.fillRect(0,0,W,210);
- x.fillStyle='#fff';x.font='bold 48px system-ui';x.fillText((state&&state.emoji)||'🥎',56,78);x.font='bold 56px system-ui';x.fillText(payload.name||'Team',56,150);x.font='24px system-ui';x.fillText('LINEUP CARD',58,190);
- x.fillStyle='#315c29';x.fillRect(48,245,480,560);x.fillStyle='#75a642';x.beginPath();x.moveTo(288,745);x.lineTo(65,400);x.quadraticCurveTo(288,205,511,400);x.closePath();x.fill();
- x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(288,745);x.lineTo(110,445);x.lineTo(288,270);x.lineTo(466,445);x.closePath();x.stroke();
- const xy={P:[288,565],C:[288,735],'1B':[466,445],'2B':[365,370],SS:[211,370],'3B':[110,445],LF:[125,315],CF:[288,280],RF:[451,315],DP:[288,620],FLEX:[288,660]};
- L.forEach((p,i)=>{if(!p.pos||!xy[p.pos])return;const [a,b]=xy[p.pos];x.fillStyle=brand;x.beginPath();x.arc(a,b,28,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.fillStyle='#fff';x.font='bold 20px system-ui';x.textAlign='center';x.fillText(p.number?'#'+p.number:String(i+1),a,b+7);x.font='bold 15px system-ui';x.fillText(p.pos,a,b+46);});
- x.fillStyle='#fff';x.fillRect(560,245,472,560);x.fillStyle='#17231a';x.font='bold 32px system-ui';x.textAlign='left';x.fillText('BATTING ORDER',590,295);
- const rh=Math.min(50,450/Math.max(1,L.length));L.slice(0,10).forEach((p,i)=>{const y=340+i*rh;x.fillStyle=brand;x.beginPath();x.arc(610,y-7,20,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 17px system-ui';x.textAlign='center';x.fillText(String(i+1),610,y);x.textAlign='left';x.fillStyle='#17231a';x.font='bold 21px system-ui';x.fillText((p.number?'#'+p.number+' ':'')+p.name,648,y+1);if(p.pos){x.fillStyle='#58665a';x.font='18px system-ui';x.fillText(p.pos,955,y+1);}});
- x.fillStyle='#17231a';x.font='bold 34px system-ui';x.fillText('BENCH',58,865);x.fillStyle='#39463b';x.font='24px system-ui';let txt=B.map(p=>(p.number?'#'+p.number+' ':'')+p.name).join('  ·  ');let line='',lines=[];for(const word of txt.split(' ')){let test=line?line+' '+word:word;if(x.measureText(test).width>930){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,4).forEach((v,i)=>x.fillText(v,58,915+i*36));
- x.fillStyle='#687468';x.font='20px system-ui';x.fillText('Pinch · Lineups, subs and games',58,1290);
+ x.fillStyle='#f3f6f1';x.fillRect(0,0,W,H);x.fillStyle=brand;x.fillRect(0,0,W,195);
+ x.fillStyle='#fff';x.textAlign='left';x.font='bold 46px system-ui';x.fillText((state&&state.emoji)||'🥎',54,74);x.font='bold 54px system-ui';x.fillText(payload.name||'Team',54,142);x.font='bold 22px system-ui';x.fillText('LINEUP CARD',56,178);
+ drawFieldCanvas(x, 44, 225, 520, 585, L, brand);
+ roundRectPath(x, 590, 225, 446, 585, 22);
+ x.fillStyle='#fff';x.fill();
+ x.fillStyle='#17231a';x.font='bold 30px system-ui';x.textAlign='left';x.fillText('BATTING ORDER',618,275);
+ const rh=Math.min(50,485/Math.max(1,L.length));
+ L.slice(0,10).forEach((p,i)=>{
+   const y=322+i*rh;
+   x.fillStyle=brand;x.beginPath();x.arc(636,y-7,19,0,Math.PI*2);x.fill();
+   x.fillStyle='#fff';x.font='bold 16px system-ui';x.textAlign='center';x.fillText(String(i+1),636,y-1);
+   x.textAlign='left';x.fillStyle='#17231a';x.font='bold 20px system-ui';
+   x.fillText((p.number?'#'+p.number+' ':'')+p.name,668,y);
+   if(p.pos){
+     roundRectPath(x, 956, y-20, 58, 26, 13);
+     x.fillStyle=posColor(p.pos);x.fill();
+     x.fillStyle='#fff';x.font='bold 15px system-ui';x.textAlign='center';x.fillText(p.pos,985,y-2);x.textAlign='left';
+   }
+ });
+ roundRectPath(x, 44, 835, 992, 200, 22);
+ x.fillStyle='#fff';x.fill();
+ x.fillStyle='#17231a';x.font='bold 28px system-ui';x.fillText('BENCH',72,882);
+ x.fillStyle='#39463b';x.font='23px system-ui';
+ let txt=B.length ? B.map(p=>(p.number?'#'+p.number+' ':'')+p.name).join('  ·  ') : 'No bench players';
+ let line='',lines=[];for(const word of txt.split(' ')){let test=line?line+' '+word:word;if(x.measureText(test).width>920){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,3).forEach((v,i)=>x.fillText(v,72,925+i*35));
+ x.fillStyle='#687468';x.font='20px system-ui';x.fillText('Built by Wilbur Congalton',54,1305);
  return new Promise(resolve=>c.toBlob(resolve,'image/png'));
 }
 async function shareLineupPng(){
@@ -1009,21 +1162,32 @@ function fieldTap(id){
 }
 
 /* ---------- smart list parsing ---------- */
-const POS_MAP = {'18':'1B','IB':'1B','28':'2B','38':'3B','S5':'SS','55':'SS','EP':'FLEX','DH':'DP','EH':'DP','BENCH':'BN','SUB':'BN'};
+const POS_MAP = {'18':'1B','IB':'1B','28':'2B','38':'3B','S5':'SS','55':'SS','EP':'FLEX','DH':'DP','EH':'DP','BENCH':'BN','SUB':'BN','1':'P','2':'C','3':'1B','4':'2B','5':'3B','6':'SS','7':'LF','8':'CF','9':'RF'};
+const NUM_POS_MAP = {'1':'P','2':'C','3':'1B','4':'2B','5':'3B','6':'SS','7':'LF','8':'CF','9':'RF'};
 function normPos(tok){
-  const t = String(tok).toUpperCase();
+  const t = String(tok).toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(POS_MAP[t]) return POS_MAP[t];
   if(POS.indexOf(t)>=0 || t==='BN') return t;
   return null;
 }
+function normCardPos(tok){
+  const t = String(tok).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(NUM_POS_MAP[t]) return NUM_POS_MAP[t];
+  if(POS_MAP[t] && !/^\d+$/.test(t)) return POS_MAP[t];
+  if(POS.indexOf(t)>=0) return t;
+  return '';
+}
 const FIELD_RE = /^\s*([A-Za-z0-9]{1,5})(?:\s*[-–—−~:=_.]+\s*|\s+)([A-Za-z].*)$/;
 const BAT_RE = /^\s*(\d{1,2})\s*(?:[.):\-–—]\s*|\s+)([A-Za-z].*)$/;
+const CARD_ROW_RE = /^\s*#?(\d{1,2})\s+([A-Za-z][A-Za-z'’\.\- ]{1,30}?)\s+([1-9]|1[01]|[A-Za-z]{1,4}|1B|2B|3B)(?:\s+(?:U\d{2}|[A-Za-z0-9]{1,6}))?\s*$/i;
+const CARD_SUB_RE = /^\s*#?(\d{1,2})\s+([A-Za-z][A-Za-z'’\.\- ]{1,30})\s*$/;
+const CARD_NOISE_RE = /^(harbour|softball|official|date|diamond|gender|male|female|score|shirt|print name|reg|grade|team name|were fluro|umpire|1st on the draw|u\d{2})$/i;
 
 function cleanName(s){
-  return String(s).replace(/[^A-Za-z0-9'’.\- ]/g,' ').replace(/\s+/g,' ').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'').trim();
+  return String(s).replace(/[^A-Za-z0-9'’\.\- ]/g,' ').replace(/\s+/g,' ').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'').trim();
 }
 function okName(n){
-  return !!n && n.length>=2 && n.length<=26 && n.split(' ').length<=3 && !/\d/.test(n);
+  return !!n && n.length>=2 && n.length<=28 && n.split(' ').length<=3 && !/\d/.test(n) && !CARD_NOISE_RE.test(n);
 }
 function splitInlinePos(s){
   let m = s.match(/^(.*?)\s*[\-–—:,(\[|]+\s*([A-Za-z0-9]{1,5})[)\]]?\s*$/);
@@ -1033,9 +1197,9 @@ function splitInlinePos(s){
   return {name:cleanName(s), pos:''};
 }
 function headerType(line){
-  const l = line.trim();
-  if(!/^[A-Za-z ]{3,30}:?$/.test(l)) return null;
-  if(/\b(bench|subs|substitutes?|reserves?|extras?)\b/i.test(l)) return 'bench';
+  const l = line.trim().replace(/[:|\-]+$/g,'').trim();
+  if(!/^[A-Za-z ]{3,32}$/.test(l)) return null;
+  if(/\b(bench|subs|substitutions?|reserves?|extras?)\b/i.test(l)) return 'bench';
   if(/field|defen[cs]e|positions?/i.test(l)) return 'field';
   if(/batting|order|line\s?up|batters/i.test(l)) return 'bat';
   return null;
@@ -1059,28 +1223,56 @@ function sameName(a,b){
   return ka.length>=4 && kb.length>=4 && lev(ka,kb)<=1;
 }
 function parseSmart(text){
-  const lines = String(text).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const lines = String(text).split(/\r?\n/).map(s=>s.replace(/[|¦]+/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
   let section = '';
-  const field = [], bat = [], bench = [], loose = [];
+  const field = [], bat = [], bench = [], loose = [], cardRows = [];
+  const hasCardRows = lines.some(l=>CARD_ROW_RE.test(l));
   lines.forEach(line=>{
     const h = headerType(line);
     if(h){ section = h; return; }
+    if(CARD_NOISE_RE.test(line)) return;
+
+    const cm = line.match(CARD_ROW_RE);
+    if(cm && section!=='bench'){
+      const shirt = cm[1];
+      const cname = cleanName(cm[2]);
+      const cpos = normCardPos(cm[3]);
+      if(okName(cname) && cpos){
+        cardRows.push({number:shirt, name:cname, pos:cpos});
+        return;
+      }
+    }
+    if((hasCardRows || section==='bench') && CARD_SUB_RE.test(line)){
+      const sm = line.match(CARD_SUB_RE);
+      const shirt = sm[1];
+      const sname = cleanName(sm[2]);
+      if(okName(sname)){
+        if(section==='bench') bench.push({name:sname, number:shirt});
+        else if(hasCardRows && cardRows.length>=9) bench.push({name:sname, number:shirt});
+        else if(hasCardRows) cardRows.push({number:shirt, name:sname, pos:''});
+        if(hasCardRows || section==='bench') return;
+      }
+    }
+
     const fm = line.match(FIELD_RE);
-    const fpos = fm ? normPos(fm[1]) : null;
+    const fpos = fm && !/^\d+$/.test(fm[1]) ? normPos(fm[1]) : null;
     const fname = fm ? cleanName(fm[2]) : '';
     const fieldOk = !!fpos && okName(fname);
     const bm = line.match(BAT_RE);
     let batEntry = null;
     if(bm){
       const num = parseInt(bm[1],10);
-      if(num>=1 && num<=20){
+      if(num>=1 && num<=99){
         const sp = splitInlinePos(bm[2]);
-        if(okName(sp.name)) batEntry = {num:num, name:sp.name, pos:sp.pos};
+        let bname = sp.name, bnum = '';
+        const jm = bname.match(/^#(\d{1,3})\s+(.*)$/);
+        if(jm){ bnum = jm[1]; bname = cleanName(jm[2]); }
+        if(okName(bname)) batEntry = {num:num, name:bname, pos:sp.pos, number:bnum};
       }
     }
     if(section==='bench'){
       if(fieldOk && fpos==='BN'){ bench.push({name:fname}); return; }
-      if(batEntry){ bench.push({name:batEntry.name}); return; }
+      if(batEntry){ bench.push({name:batEntry.name, number:batEntry.number||''}); return; }
       const pn = cleanName(line.replace(/^[•\-*\s]+/,''));
       if(okName(pn)) bench.push({name:pn});
       return;
@@ -1101,35 +1293,43 @@ function parseSmart(text){
     if(sp.pos && okName(sp.name)) loose.push({name:sp.name, pos:sp.pos});
   });
 
+  if(cardRows.length){
+    return {
+      lineup: cardRows.map(r=>({name:r.name, pos:r.pos, number:r.number||''})),
+      bench: bench.map(b=>({name:b.name, number:b.number||''})),
+      stats: {bat:cardRows.length, field:cardRows.filter(r=>r.pos).length, matched:cardRows.filter(r=>r.pos).length}
+    };
+  }
+
   const lineup = [];
-  const outBench = bench.map(b=>({name:b.name}));
+  const outBench = bench.map(b=>({name:b.name, number:b.number||''}));
   let matched = 0;
 
   if(!field.length && !bat.length){
     loose.forEach(l=>{
-      if(l.pos==='BN') outBench.push({name:l.name});
-      else lineup.push({name:l.name, pos:l.pos});
+      if(l.pos==='BN') outBench.push({name:l.name, number:''});
+      else lineup.push({name:l.name, pos:l.pos, number:''});
     });
   } else {
-    loose.forEach(l=>{ if(l.pos==='BN') outBench.push({name:l.name}); });
+    loose.forEach(l=>{ if(l.pos==='BN') outBench.push({name:l.name, number:''}); });
     bat.sort((a,b)=>a.num-b.num);
     const usedF = {};
     bat.forEach(b=>{
-      if(b.pos==='BN'){ outBench.push({name:b.name}); return; }
+      if(b.pos==='BN'){ outBench.push({name:b.name, number:b.number||''}); return; }
       let pos = b.pos || '';
       const idx = field.findIndex((f,i)=>!usedF[i] && sameName(f.name,b.name));
       if(idx>=0){ usedF[idx]=true; matched++; if(!pos) pos = field[idx].pos; }
-      lineup.push({name:b.name, pos:pos});
+      lineup.push({name:b.name, pos:pos, number:b.number||''});
     });
     field.forEach((f,i)=>{
-      if(!usedF[i]) lineup.push({name:f.name, pos:f.pos});
+      if(!usedF[i]) lineup.push({name:f.name, pos:f.pos, number:''});
     });
   }
   return {lineup:lineup, bench:outBench, stats:{bat:bat.length, field:field.length, matched:matched}};
 }
 function formatClean(r){
-  const a = r.lineup.map((p,i)=>`${i+1}. ${p.name}${p.pos?' - '+p.pos:''}`);
-  const b = r.bench.map(p=>`BN - ${p.name}`);
+  const a = r.lineup.map((p,i)=>`${i+1}. ${p.number?'#'+p.number+' ':''}${p.name}${p.pos?' - '+p.pos:''}`);
+  const b = r.bench.length ? ['SUBSTITUTIONS'].concat(r.bench.map(p=>`${p.number?'#'+p.number+' ':''}${p.name}`)) : [];
   return a.concat(b).join('\n');
 }
 
@@ -1148,8 +1348,22 @@ function doImport(replace){
     return;
   }
   if(replace){ state.lineup = []; state.bench = []; }
-  r.lineup.forEach(p=>state.lineup.push({id:uid(), name:p.name, pos:p.pos}));
-  r.bench.forEach(p=>state.bench.push({id:uid(), name:p.name}));
+  r.lineup.forEach(p=>{
+    const k = samePlayerKey(p);
+    const exL = state.lineup.find(x=>samePlayerKey(x)===k);
+    const exBIdx = state.bench.findIndex(x=>samePlayerKey(x)===k);
+    if(exL){ if(p.pos) exL.pos = p.pos; if(p.number) exL.number = p.number; }
+    else if(exBIdx>=0){ const bp = state.bench.splice(exBIdx,1)[0]; state.lineup.push({id:bp.id, name:bp.name, pos:p.pos, number:p.number||bp.number||''}); }
+    else state.lineup.push({id:uid(), name:p.name, pos:p.pos, number:p.number||''});
+  });
+  r.bench.forEach(p=>{
+    const k = samePlayerKey(p);
+    const exL = state.lineup.find(x=>samePlayerKey(x)===k);
+    const exB = state.bench.find(x=>samePlayerKey(x)===k);
+    if(exL){ if(p.number && !exL.number) exL.number = p.number; }
+    else if(exB){ if(p.number && !exB.number) exB.number = p.number; }
+    else state.bench.push({id:uid(), name:p.name, number:p.number||''});
+  });
   importText = ''; statusMsg = '';
   save(); tab = 'lineup'; closeModal(); render();
 }
@@ -1206,6 +1420,7 @@ document.addEventListener('click', async e=>{
     try{ await FB.a.signOut(FB.auth); }catch(err){ toast('Could not sign out'); }
   }
   else if(act==='account'){ openAccount(); }
+  else if(act==='privacy'){ openPrivacy(); }
   else if(act==='home'){ homeOpen = !homeOpen; render(); window.scrollTo(0,0); }
   else if(act==='theme'){ setTheme(t.dataset.m); openAccount(true); }
   else if(act==='onbopen'){ openOnboarding(); }
@@ -1325,7 +1540,7 @@ document.addEventListener('click', async e=>{
   else if(act==='dosub'){ doSub(t.dataset.out, t.dataset.in); }
   else if(act==='tobench'){
     const i = findLineup(id); if(i<0) return;
-    const p = state.lineup.splice(i,1)[0]; state.bench.push({id:p.id,name:p.name}); save(); render();
+    const p = state.lineup.splice(i,1)[0]; state.bench.push({id:p.id,name:p.name,number:p.number||''}); save(); render();
   }
   else if(act==='remove'){ const i=findLineup(id); if(i>=0){ state.lineup.splice(i,1); save(); render(); } }
   else if(act==='removebench'){ const i=findBench(id); if(i>=0){ state.bench.splice(i,1); save(); render(); } }
@@ -1333,8 +1548,18 @@ document.addEventListener('click', async e=>{
     const n = val('newName');
     if(!n) return;
     const pos = $('newPos').value; const number = val('newNumber');
-    if(act==='addlineup') state.lineup.push({id:uid(),name:n,pos,number});
-    else state.bench.push({id:uid(),name:n,number});
+    const k = n.toLowerCase();
+    const exL = findLineup(state.lineup.find(x=>samePlayerKey(x)===k)?.id);
+    const exB = findBench(state.bench.find(x=>samePlayerKey(x)===k)?.id);
+    if(act==='addlineup'){
+      if(exL>=0){ if(pos) state.lineup[exL].pos = pos; if(number) state.lineup[exL].number = number; }
+      else if(exB>=0){ const p = state.bench.splice(exB,1)[0]; state.lineup.push({id:p.id,name:p.name,pos,number:number||p.number||''}); }
+      else state.lineup.push({id:uid(),name:n,pos,number});
+    } else {
+      if(exB>=0){ if(number) state.bench[exB].number = number; }
+      else if(exL>=0){ const p = state.lineup.splice(exL,1)[0]; state.bench.push({id:p.id,name:p.name,number:number||p.number||''}); }
+      else state.bench.push({id:uid(),name:n,number});
+    }
     save(); render();
   }
   else if(act==='import'){ doImport(false); }
@@ -1385,8 +1610,22 @@ document.addEventListener('click', async e=>{
   }
   else if(act==='doloadlist'){
     const l = state.lists.find(x=>x.id===t.dataset.lid); if(!l) return;
-    state.lineup = clone(l.lineup);
-    state.bench = clone(l.bench);
+    const allPlayers = state.lineup.concat(state.bench);
+    const byId = new Map(allPlayers.map(p=>[p.id, p]));
+    const byName = new Map(allPlayers.map(p=>[samePlayerKey(p), p]));
+    const used = new Set();
+    state.lineup = (l.lineup||[]).map(lp=>{
+      const cur = byId.get(lp.id) || byName.get(samePlayerKey(lp));
+      if(cur){ used.add(cur.id); return {id:cur.id, name:cur.name, number:cur.number||lp.number||'', pos:lp.pos||''}; }
+      return {id:lp.id||uid(), name:lp.name, number:lp.number||'', pos:lp.pos||''};
+    });
+    state.bench = allPlayers.filter(p=>!used.has(p.id)).map(p=>({id:p.id, name:p.name, number:p.number||''}));
+    (l.bench||[]).forEach(bp=>{
+      const k = samePlayerKey(bp);
+      if(!state.lineup.some(x=>samePlayerKey(x)===k) && !state.bench.some(x=>samePlayerKey(x)===k)){
+        state.bench.push({id:bp.id||uid(), name:bp.name, number:bp.number||''});
+      }
+    });
     swapFrom = null; save(); closeModal(); tab = 'lineup'; render();
   }
   else if(act==='sendlist'){
@@ -1414,6 +1653,87 @@ document.addEventListener('change', e=>{
   else if(t.id==='photo' && t.files[0]){ runOCR(t.files[0]); }
 });
 document.addEventListener('input', e=>{ if(e.target.id==='importBox') importText = e.target.value; });
+
+
+/* ---------- batting lineup hold & drag reorder ---------- */
+let dragState = null;
+function clearDragClasses(){
+  document.querySelectorAll('.pitem').forEach(el=>el.classList.remove('dragging','drop-above','drop-below'));
+}
+function startLineupDrag(item, id, startY){
+  const idx = findLineup(id);
+  if(idx<0) return;
+  dragState = {id, fromIdx:idx, toIdx:idx, startY, el:item};
+  clearDragClasses();
+  item.classList.add('dragging');
+  if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
+}
+document.addEventListener('pointerdown', e=>{
+  if(view!=='app' || homeOpen || tab!=='lineup') return;
+  const item = e.target.closest('.pitem[data-pitem]');
+  if(!item) return;
+  if(e.target.closest('input,select,button')) return;
+  const id = item.dataset.pitem;
+  const startY = e.clientY;
+  const immediate = !!e.target.closest('[data-drag]');
+  let holdTimer = null;
+  const cleanup = ()=>{
+    clearTimeout(holdTimer);
+    window.removeEventListener('pointermove', onEarlyMove);
+    window.removeEventListener('pointerup', cleanup);
+    window.removeEventListener('pointercancel', cleanup);
+  };
+  const onEarlyMove = ev=>{
+    if(Math.abs(ev.clientY - startY) > 10) cleanup();
+  };
+  if(immediate){
+    e.preventDefault();
+    startLineupDrag(item, id, startY);
+  } else {
+    holdTimer = setTimeout(()=>{
+      cleanup();
+      startLineupDrag(item, id, startY);
+    }, 220);
+    window.addEventListener('pointermove', onEarlyMove, {passive:true});
+    window.addEventListener('pointerup', cleanup, {once:true});
+    window.addEventListener('pointercancel', cleanup, {once:true});
+  }
+});
+window.addEventListener('pointermove', e=>{
+  if(!dragState) return;
+  e.preventDefault();
+  const dy = e.clientY - dragState.startY;
+  if(dragState.el) dragState.el.style.transform = `translateY(${dy}px) scale(1.015)`;
+  const items = Array.from(document.querySelectorAll('.pitem[data-pitem]'));
+  items.forEach(el=>el.classList.remove('drop-above','drop-below'));
+  let targetIdx = dragState.fromIdx;
+  items.forEach((el, idx)=>{
+    if(idx===dragState.fromIdx) return;
+    const r = el.getBoundingClientRect();
+    const mid = r.top + r.height/2;
+    if(dragState.fromIdx < idx && e.clientY > mid) targetIdx = idx;
+    if(dragState.fromIdx > idx && e.clientY < mid && targetIdx === dragState.fromIdx) targetIdx = idx;
+  });
+  dragState.toIdx = targetIdx;
+  if(targetIdx !== dragState.fromIdx && items[targetIdx]){
+    items[targetIdx].classList.add(targetIdx > dragState.fromIdx ? 'drop-below' : 'drop-above');
+  }
+}, {passive:false});
+function finishLineupDrag(){
+  if(!dragState) return;
+  const {fromIdx, toIdx, el} = dragState;
+  if(el) el.style.transform = '';
+  dragState = null;
+  clearDragClasses();
+  if(fromIdx>=0 && toIdx>=0 && fromIdx!==toIdx && toIdx<state.lineup.length){
+    const moved = state.lineup.splice(fromIdx, 1)[0];
+    state.lineup.splice(toIdx, 0, moved);
+    save();
+    render();
+  }
+}
+window.addEventListener('pointerup', finishLineupDrag);
+window.addEventListener('pointercancel', finishLineupDrag);
 
 boot();
 </script>
