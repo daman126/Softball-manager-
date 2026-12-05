@@ -1,0 +1,15 @@
+{
+  "name": "Pinch",
+  "short_name": "Pinch",
+  "description": "Lineups, subs and games for your team.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f4",
+  "theme_color": "#10231a",
+  "icons": [
+    { "src": "pinch-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "pinch-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
