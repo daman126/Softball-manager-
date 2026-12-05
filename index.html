@@ -763,35 +763,100 @@ function renderLineup(){
   return h;
 }
 
+let previewAnimTick = 0;
 function renderGamePreview(){
   const g=state.gameStart;
   if(!g){
-    return `<div class="card hero"><div class="big">🏟️</div><h2>Game preview</h2><p class="muted">Start a game to save your starting lineup. Then make planned substitutions or position changes on the Lineup and Field tabs. Come back here to animate the changes before the game.</p><div class="bar center"><button class="b" data-act="startgame">Start game</button></div></div>`;
+    return `<div class="card hero"><div class="big">🏟️</div><h2>Game</h2><p class="muted">Start a game to save your starting lineup. Tap a player on the field to sub them out, double-tap to swap positions, or edit on Lineup &amp; Field — then animate your changes.</p><div class="bar center"><button class="b" data-act="startgame">Start game</button></div></div>`;
   }
   const before=g.lineup||[], after=state.lineup||[];
   const changedOut=before.filter(p=>!after.some(q=>q.id===p.id));
   const changedIn=after.filter(p=>!before.some(q=>q.id===p.id));
   const moved=after.filter(p=>{const old=before.find(q=>q.id===p.id);return old&&old.pos!==p.pos;});
-  const posxy=pos=>FIELD_XY[pos]||[200,260];
+  const posxy=pos=>FIELD_XY[pos]||[200,425];
   let styles='', tokens='';
+  const tick = previewAnimTick;
+
+  // Render active planned lineup players (interactive: tap = sub out, double-tap = swap, just like Field tab)
   after.forEach((p,i)=>{
     const old=before.find(q=>q.id===p.id);
     let from=old?posxy(old.pos):null;
-    if(!from){const wasOnBench=(g.bench||[]).some(q=>q.id===p.id);const slot=before.find(q=>q.pos===p.pos);from=wasOnBench?[200,387]:(slot?posxy(slot.pos):[200,387]);}
+    if(!from){
+      // Came from bench: start at bottom bench area (200, 430)
+      from=[200,430];
+    }
     const to=posxy(p.pos);
-    const x1=from[0]/4, y1=from[1]/4.5, x2=to[0]/4, y2=to[1]/4.5;
-    const key='gm'+String(p.id).replace(/[^a-zA-Z0-9]/g,'');
-    if(previewAnimating) styles+=`@keyframes ${key}{0%{left:${x1}%;top:${y1}%}100%{left:${x2}%;top:${y2}%}}`;
-    const startStyle=previewAnimating?`left:${x1}%;top:${y1}%;animation:${key} 1.25s cubic-bezier(.2,.75,.25,1) forwards;`:`left:${x2}%;top:${y2}%;`;
-    tokens+=`<div class="gplayer" style="${startStyle}background:${esc(state.color||DEF_COLOR)}"><b>${i+1}</b><small>${esc(p.pos||'—')}</small><label>${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</label></div>`;
+    const x1=(from[0]/4).toFixed(2), y1=(from[1]/4.5).toFixed(2);
+    const x2=(to[0]/4).toFixed(2), y2=(to[1]/4.5).toFixed(2);
+    const key='gm'+tick+'_'+String(p.id).replace(/[^a-zA-Z0-9]/g,'');
+    const changed = (x1!==x2 || y1!==y2);
+    if(previewAnimating && changed){
+      styles+=`@keyframes ${key}{0%{left:${x1}%;top:${y1}%;transform:translate(-50%,-50%) scale(1.12)}100%{left:${x2}%;top:${y2}%;transform:translate(-50%,-50%) scale(1)}}`;
+    }
+    const startStyle=(previewAnimating && changed)
+      ? `left:${x1}%;top:${y1}%;animation:${key} 1.15s cubic-bezier(.22,.8,.28,1) forwards;`
+      : `left:${x2}%;top:${y2}%;`;
+    const picked = swapFrom===p.id;
+    const fullnm = (p.number?'#'+p.number+' ':'')+p.name;
+    const nm = fullnm.length>10 ? fullnm.slice(0,9)+'…' : fullnm;
+    tokens+=`<div class="gplayer${picked?' picked':''}" data-act="fieldtap" data-id="${p.id}" style="${startStyle}background:${esc(state.color||DEF_COLOR)}">
+      <b>${i+1}</b>
+      <small style="background:${posColor(p.pos)}">${esc(p.pos||'—')}</small>
+      <label>${esc(nm)}</label>
+    </div>`;
   });
+
+  // During animation, also show players who were subbed out moving from their old spot down to the bench
+  if(previewAnimating){
+    changedOut.forEach(p=>{
+      if(!p.pos || !FIELD_XY[p.pos]) return;
+      const from=posxy(p.pos);
+      const x1=(from[0]/4).toFixed(2), y1=(from[1]/4.5).toFixed(2);
+      const key='gmout'+tick+'_'+String(p.id).replace(/[^a-zA-Z0-9]/g,'');
+      styles+=`@keyframes ${key}{0%{left:${x1}%;top:${y1}%;opacity:1}80%{opacity:.85}100%{left:50%;top:96%;opacity:0}}`;
+      const fullnm = (p.number?'#'+p.number+' ':'')+p.name;
+      const nm = fullnm.length>10 ? fullnm.slice(0,9)+'…' : fullnm;
+      tokens+=`<div class="gplayer" style="left:${x1}%;top:${y1}%;background:#546e7a;pointer-events:none;animation:${key} 1.15s cubic-bezier(.22,.8,.28,1) forwards">
+        <b>×</b>
+        <small style="background:${posColor(p.pos)}">${esc(p.pos)}</small>
+        <label>${esc(nm)}</label>
+      </div>`;
+    });
+  }
+
+  // Empty field spots when swapping
+  let emptySpots = '';
+  Object.keys(FIELD_XY).forEach(pos=>{
+    if(!after.some(p=>p.pos===pos)){
+      const [ex,ey] = FIELD_XY[pos];
+      emptySpots += `<div class="gempty" data-act="emptyspot" data-pos="${pos}" style="left:${(ex/4).toFixed(2)}%;top:${(ey/4.5).toFixed(2)}%">${pos}</div>`;
+    }
+  });
+
   const summary=[];
   if(changedOut.length)summary.push(`<div class="row"><b>Leaving field</b><span class="muted">${changedOut.map(p=>esc(p.name)).join(', ')}</span></div>`);
   if(changedIn.length)summary.push(`<div class="row"><b>Coming in</b><span class="muted">${changedIn.map(p=>esc(p.name)).join(', ')}</span></div>`);
   if(moved.length)summary.push(`<div class="row"><b>Position changes</b><span class="muted">${moved.map(p=>{const old=before.find(q=>q.id===p.id);return esc(p.name)+' '+esc(old.pos||'—')+' → '+esc(p.pos||'—');}).join(', ')}</span></div>`);
-  if(!summary.length)summary.push('<p class="muted">No changes yet. Make substitutions or position changes, then play the preview.</p>');
-  return `<style>${styles}.gamefield{position:relative;width:100%;aspect-ratio:400/450;border-radius:14px;overflow:hidden;background:#46702a}.gamefield .fld{display:block;width:100%;height:100%}.gplayer{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);box-shadow:0 2px 5px #0007;z-index:2}.gplayer b{font-size:14px}.gplayer small{position:absolute;right:-7px;top:-6px;background:#fff;color:#333;border-radius:50%;padding:2px 4px;font-size:8px;font-weight:900}.gplayer label{position:absolute;top:35px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#142018d9;color:#fff;border-radius:6px;padding:2px 5px;font-size:9px;font-weight:700;max-width:92px;overflow:hidden;text-overflow:ellipsis}.gamefield .fld{pointer-events:none}</style>
-  <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">${esc(state.name)} · Game preview</h2><span class="tag">${esc(fmtDate(g.started||Date.now()))}</span></div><p class="muted">Starting lineup → planned lineup</p><div class="gamefield">${fieldSvg([],false)}${tokens}</div><div class="bar"><button class="b" data-act="playpreview">${previewAnimating?'Replay animation':'Animate changes'}</button><button class="b alt" data-act="endgame">End game</button></div></div>
+  if(!summary.length)summary.push('<p class="muted">No changes yet. Tap a player on the field to sub them out, double-tap to swap positions, then tap Animate changes.</p>');
+
+  let swapBanner = '';
+  if(swapFrom){
+    const sp = state.lineup[findLineup(swapFrom)];
+    swapBanner = `<div class="info"><span>Swapping <b>${esc(sp?sp.name:'')}</b>. Tap another player (or an empty spot) on the field.</span><button class="b alt sm" data-act="cancelswap">Cancel</button></div>`;
+  }
+
+  return `<style>${styles}
+    .gamefield{position:relative;width:100%;aspect-ratio:400/450;border-radius:14px;overflow:hidden;background:#46702a;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+    .gamefield .fld{display:block;width:100%;height:100%;pointer-events:none}
+    .gplayer{position:absolute;width:10%;aspect-ratio:1/1;border-radius:50%;border:2.5px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);box-shadow:0 2px 5px rgba(0,0,0,.35);z-index:2;cursor:pointer}
+    .gplayer.picked{border:3.5px solid #f9a825;box-shadow:0 0 0 3px rgba(249,168,37,.4)}
+    .gplayer b{font-size:clamp(13px,3.8vw,17px);font-weight:800;line-height:1}
+    .gplayer small{position:absolute;right:-6px;top:-6px;color:#fff;border:1.5px solid #fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800}
+    .gplayer label{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.74);color:#fff;border-radius:8px;padding:2px 7px;font-size:10.5px;font-weight:700;max-width:86px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+    .gempty{position:absolute;width:10%;aspect-ratio:1/1;border-radius:50%;border:2px dashed #fff;background:rgba(0,0,0,.3);color:#fff;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);font-size:11px;font-weight:700;cursor:pointer;z-index:1}
+  </style>
+  ${swapBanner}
+  <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">${esc(state.name)} · Game</h2><span class="tag">${esc(fmtDate(g.started||Date.now()))}</span></div><p class="muted">Tap a player to sub them out. Double-tap a player to swap positions.</p><div class="gamefield">${fieldSvg([],false)}${emptySpots}${tokens}</div><div class="bar"><button class="b" data-act="playpreview">${previewAnimating?'Replay animation':'Animate changes'}</button><button class="b alt" data-act="endgame">End game</button></div></div>
   <div class="card"><h2>Planned changes</h2>${summary.join('')}</div>
   <div class="card"><h2>Starting batting order</h2>${before.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name">${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</div><span class="tag">${esc(p.pos||'—')}</span></div>`).join('')||'<p class="muted">No players were set when the game started.</p>'}</div>`;
 }
@@ -924,7 +989,7 @@ function doSub(outId, inId){
   const out = state.lineup[i], inn = state.bench[j];
   state.lineup[i] = {id:inn.id, name:inn.name, number:inn.number||'', pos:out.pos};
   state.bench[j] = {id:out.id, name:out.name, number:out.number||''};
-  animIds = new Set([inn.id]);
+  animIds = new Set([inn.id]); previewAnimating = false;
   save(); closeModal(); render();
 }
 
@@ -1140,7 +1205,7 @@ function swapPositions(aId, bId){
   const tmp = state.lineup[i].pos;
   state.lineup[i].pos = state.lineup[j].pos;
   state.lineup[j].pos = tmp;
-  animIds = new Set([aId,bId]);
+  animIds = new Set([aId,bId]); previewAnimating = false;
   swapFrom = null; save(); render();
 }
 function fieldTap(id){
@@ -1522,7 +1587,7 @@ document.addEventListener('click', async e=>{
   }
   else if(act==='gameview'){ tab='game'; homeOpen=false; previewAnimating=false; render(); }
   else if(act==='startgame'){ state.gameStart={lineup:clone(state.lineup),bench:clone(state.bench),started:Date.now()}; previewAnimating=false; save(); tab='game'; homeOpen=false; render(); toast('Starting lineup saved'); }
-  else if(act==='playpreview'){ previewAnimating=true; render(); }
+  else if(act==='playpreview'){ previewAnimTick++; previewAnimating=true; render(); }
   else if(act==='endgame'){ confirmModal('End this game preview?','This clears the saved starting lineup snapshot. Your current lineup stays as it is.','confirmendgame','End game'); }
   else if(act==='confirmendgame'){ state.gameStart=null; previewAnimating=false; save(); closeModal(); render(); toast('Game preview cleared'); }
   else if(act==='fieldtap'){ fieldTap(id); }
