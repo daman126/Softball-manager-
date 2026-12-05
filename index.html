@@ -141,7 +141,7 @@ const FIELD_XY = {
 const DEF_COLOR = '#2e7d32', DEF_EMOJI = '🥎';
 const COLORS = ['#2e7d32','#1565c0','#c62828','#1a237e','#6a1b9a','#ef6c00','#00838f','#263238'];
 const EMOJIS = ['🥎','⚾','🦁','🐻','🦅','🔥','⭐','🏆','⚡','🐯','🦈','🐍'];
-const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['add','Add'],['lists','Lists']];
+const TABS = [['lineup','Lineup'],['field','Field'],['bench','Bench'],['game','Preview'],['add','Add'],['lists','Lists']];
 const ONB = [
   {e:'🥎',t:'Welcome to Lineup Manager',d:'Build your softball lineup, run subs during the game and share it with your team. Here’s a quick tour.'},
   {e:'📷',t:'Add your players',d:'On the Add tab, scan a photo of your coach’s message or type a list. It picks out the starting field and batting order and ignores everything else.'},
@@ -171,6 +171,7 @@ let db = {teams:{}, order:[], current:null};
 let state = null;
 let tab = 'lineup';
 let homeOpen = false;
+let previewAnimating = false;
 let ocrBusy = false;
 let importText = '';
 let statusMsg = '';
@@ -234,7 +235,7 @@ function newTeam(name, lineup, bench){
     owner:user?user.uid:null, members:user?[user.uid]:[], collaborative:false, code:null, created:Date.now(), updated:Date.now()};
 }
 function normTeam(t){
-  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[]; t.lineup.forEach(p=>p.number=p.number||''); t.bench.forEach(p=>p.number=p.number||'');
+  t.lineup = t.lineup||[]; t.bench = t.bench||[]; t.lists = t.lists||[]; t.lineup.forEach(p=>p.number=p.number||''); t.bench.forEach(p=>p.number=p.number||''); t.gameStart = t.gameStart||null;
   t.shareId = t.shareId||null; t.name = t.name||'Team'; t.created = t.created||0;
   t.color = t.color||DEF_COLOR; t.emoji = t.emoji||DEF_EMOJI;
   t.owner = t.owner||null; t.members = t.members||[]; t.collaborative = !!t.collaborative; t.code = t.code||null;
@@ -271,7 +272,7 @@ function save(t, create){
 }
 function teamRef(id){ return FB.fs.doc(FB.fdb,'teams',id); }
 function contentOf(t){
-  return clone({name:t.name, lineup:t.lineup, bench:t.bench, lists:t.lists, shareId:t.shareId||null, color:t.color, emoji:t.emoji, updated:t.updated});
+  return clone({name:t.name, lineup:t.lineup, bench:t.bench, lists:t.lists, gameStart:t.gameStart||null, shareId:t.shareId||null, color:t.color, emoji:t.emoji, updated:t.updated});
 }
 async function publishShareFor(t){
   const data = {
@@ -605,6 +606,7 @@ function render(){
   else if(tab==='lineup') m.innerHTML = renderLineup();
   else if(tab==='field') m.innerHTML = renderField();
   else if(tab==='bench') m.innerHTML = renderBench();
+  else if(tab==='game') m.innerHTML = renderGamePreview();
   else if(tab==='add') m.innerHTML = renderAdd();
   else m.innerHTML = renderLists();
   animIds = new Set();
@@ -663,7 +665,7 @@ function renderLineup(){
   const w = warnings();
   let h = '';
   if(w.length) h += `<div class="warn">${w.map(esc).join('<br>')}</div>`;
-  h += `<div class="card"><h2>Batting order (${state.lineup.length})</h2>`;
+  h += `<div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Batting order (${state.lineup.length})</h2><button class="b sm" data-act="${state.gameStart?'gameview':'startgame'}">${state.gameStart?'View preview':'Start game'}</button></div>`;
   if(!state.lineup.length) h += `<div class="empty">No one in the batting order yet.</div>`;
   state.lineup.forEach((p,i)=>{
     h += `<div class="pitem">
@@ -686,6 +688,39 @@ function renderLineup(){
   h += `<div class="card"><h2>Lineup as text</h2><pre id="txt">${esc(buildText(currentPayload()))}</pre>
     <div class="bar"><button class="b alt sm" data-act="copy">Copy text</button><button class="b sm" data-act="send">Send…</button></div></div>`;
   return h;
+}
+
+function renderGamePreview(){
+  const g=state.gameStart;
+  if(!g){
+    return `<div class="card hero"><div class="big">🏟️</div><h2>Game preview</h2><p class="muted">Start a game to save your starting lineup. Then make planned substitutions or position changes on the Lineup and Field tabs. Come back here to animate the changes before the game.</p><div class="bar center"><button class="b" data-act="startgame">Start game</button></div></div>`;
+  }
+  const before=g.lineup||[], after=state.lineup||[];
+  const changedOut=before.filter(p=>!after.some(q=>q.id===p.id));
+  const changedIn=after.filter(p=>!before.some(q=>q.id===p.id));
+  const moved=after.filter(p=>{const old=before.find(q=>q.id===p.id);return old&&old.pos!==p.pos;});
+  const posxy=pos=>FIELD_XY[pos]||[200,260];
+  let styles='', tokens='';
+  after.forEach((p,i)=>{
+    const old=before.find(q=>q.id===p.id);
+    let from=old?posxy(old.pos):null;
+    if(!from){const wasOnBench=(g.bench||[]).some(q=>q.id===p.id);const slot=before.find(q=>q.pos===p.pos);from=wasOnBench?[200,387]:(slot?posxy(slot.pos):[200,387]);}
+    const to=posxy(p.pos);
+    const x1=from[0]/4, y1=from[1]/4.5, x2=to[0]/4, y2=to[1]/4.5;
+    const key='gm'+String(p.id).replace(/[^a-zA-Z0-9]/g,'');
+    if(previewAnimating) styles+=`@keyframes ${key}{0%{left:${x1}%;top:${y1}%}100%{left:${x2}%;top:${y2}%}}`;
+    const startStyle=previewAnimating?`left:${x1}%;top:${y1}%;animation:${key} 1.25s cubic-bezier(.2,.75,.25,1) forwards;`:`left:${x2}%;top:${y2}%;`;
+    tokens+=`<div class="gplayer" style="${startStyle}background:${esc(state.color||DEF_COLOR)}"><b>${i+1}</b><small>${esc(p.pos||'—')}</small><label>${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</label></div>`;
+  });
+  const summary=[];
+  if(changedOut.length)summary.push(`<div class="row"><b>Leaving field</b><span class="muted">${changedOut.map(p=>esc(p.name)).join(', ')}</span></div>`);
+  if(changedIn.length)summary.push(`<div class="row"><b>Coming in</b><span class="muted">${changedIn.map(p=>esc(p.name)).join(', ')}</span></div>`);
+  if(moved.length)summary.push(`<div class="row"><b>Position changes</b><span class="muted">${moved.map(p=>{const old=before.find(q=>q.id===p.id);return esc(p.name)+' '+esc(old.pos||'—')+' → '+esc(p.pos||'—');}).join(', ')}</span></div>`);
+  if(!summary.length)summary.push('<p class="muted">No changes yet. Make substitutions or position changes, then play the preview.</p>');
+  return `<style>${styles}.gamefield{position:relative;width:100%;aspect-ratio:400/450;border-radius:14px;overflow:hidden;background:#46702a}.gamefield .fld{display:block;width:100%;height:100%}.gplayer{position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);box-shadow:0 2px 5px #0007;z-index:2}.gplayer b{font-size:14px}.gplayer small{position:absolute;right:-7px;top:-6px;background:#fff;color:#333;border-radius:50%;padding:2px 4px;font-size:8px;font-weight:900}.gplayer label{position:absolute;top:35px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#142018d9;color:#fff;border-radius:6px;padding:2px 5px;font-size:9px;font-weight:700;max-width:92px;overflow:hidden;text-overflow:ellipsis}.gamefield .fld{pointer-events:none}</style>
+  <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">${esc(state.name)} · Game preview</h2><span class="tag">${esc(fmtDate(g.started||Date.now()))}</span></div><p class="muted">Starting lineup → planned lineup</p><div class="gamefield">${fieldSvg([],false)}${tokens}</div><div class="bar"><button class="b" data-act="playpreview">${previewAnimating?'Replay animation':'Animate changes'}</button><button class="b alt" data-act="endgame">End game</button></div></div>
+  <div class="card"><h2>Planned changes</h2>${summary.join('')}</div>
+  <div class="card"><h2>Starting batting order</h2>${before.map((p,i)=>`<div class="row"><div class="num">${i+1}</div><div class="name">${p.number?'#'+esc(p.number)+' ':''}${esc(p.name)}</div><span class="tag">${esc(p.pos||'—')}</span></div>`).join('')||'<p class="muted">No players were set when the game started.</p>'}</div>`;
 }
 
 function renderField(){
@@ -1270,6 +1305,11 @@ document.addEventListener('click', async e=>{
     const i = findLineup(id), k = act==='up'?i-1:i+1;
     if(i>=0 && k>=0 && k<state.lineup.length){ [state.lineup[i],state.lineup[k]]=[state.lineup[k],state.lineup[i]]; save(); render(); }
   }
+  else if(act==='gameview'){ tab='game'; homeOpen=false; previewAnimating=false; render(); }
+  else if(act==='startgame'){ state.gameStart={lineup:clone(state.lineup),bench:clone(state.bench),started:Date.now()}; previewAnimating=false; save(); tab='game'; homeOpen=false; render(); toast('Starting lineup saved'); }
+  else if(act==='playpreview'){ previewAnimating=true; render(); }
+  else if(act==='endgame'){ confirmModal('End this game preview?','This clears the saved starting lineup snapshot. Your current lineup stays as it is.','confirmendgame','End game'); }
+  else if(act==='confirmendgame'){ state.gameStart=null; previewAnimating=false; save(); closeModal(); render(); toast('Game preview cleared'); }
   else if(act==='fieldtap'){ fieldTap(id); }
   else if(act==='emptyspot'){
     if(swapFrom){
